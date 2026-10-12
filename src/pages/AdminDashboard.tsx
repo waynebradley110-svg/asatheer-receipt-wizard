@@ -9,7 +9,6 @@ import { ExpiryReminders } from "@/components/ExpiryReminders";
 import { MembershipFreezeCard } from "@/components/MembershipFreezeCard";
 import { UserManagement } from "@/components/UserManagement";
 import { SystemSettings } from "@/components/SystemSettings";
-import { FinancialCorrections } from "@/components/FinancialCorrections";
 import { ZoneAnalysis } from "@/components/ZoneAnalysis";
 import { ZoneMonthlySalesChart } from "@/components/charts/ZoneMonthlySalesChart";
 import { TopCashDaysChart } from "@/components/charts/TopCashDaysChart";
@@ -294,7 +293,6 @@ const AdminDashboard = () => {
             💆 Massage
           </TabsTrigger>
           <TabsTrigger value="users" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">Users</TabsTrigger>
-          <TabsTrigger value="corrections" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">Corrections</TabsTrigger>
           <TabsTrigger value="settings" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">Settings</TabsTrigger>
         </TabsList>
 
@@ -344,11 +342,6 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {activeTab === "corrections" && (
-          <div className="space-y-6">
-            <FinancialCorrections />
-          </div>
-        )}
 
         {activeTab === "settings" && (
           <div className="space-y-6">
