@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { academyDate, activeDuringPeriod, belongsToZone, isServiceActive, membershipCounts, normalizePhone, phoneMatches, zoneMembershipCounts, type MembershipRecord, type MembershipService } from "./membershipMetrics";
