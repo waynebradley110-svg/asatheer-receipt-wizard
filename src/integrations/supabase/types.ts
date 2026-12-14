@@ -21,6 +21,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -57,6 +58,7 @@ export type Database = {
           total_members: number | null
           total_revenue: number | null
         }
+        ComputedFields: never
         Insert: {
           active_members?: number | null
           cafe_revenue?: number | null
@@ -110,6 +112,7 @@ export type Database = {
           status: string | null
           zone: Database["public"]["Enums"]["zone_type"] | null
         }
+        ComputedFields: never
         Insert: {
           check_in_time?: string
           created_at?: string | null
@@ -150,6 +153,7 @@ export type Database = {
           payment_method: string
           sale_date: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           card_amount?: number | null
@@ -186,6 +190,7 @@ export type Database = {
           name: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -207,21 +212,22 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           id: string
-          member_data: Json
+          member_data: NonNullable<Json>
           original_member_id: string
         }
+        ComputedFields: never
         Insert: {
           deleted_at?: string | null
           deleted_by?: string | null
           id?: string
-          member_data: Json
+          member_data: NonNullable<Json>
           original_member_id: string
         }
         Update: {
           deleted_at?: string | null
           deleted_by?: string | null
           id?: string
-          member_data?: Json
+          member_data?: NonNullable<Json>
           original_member_id?: string
         }
         Relationships: []
@@ -249,6 +255,7 @@ export type Database = {
           updated_at: string | null
           venue: string | null
         }
+        ComputedFields: never
         Insert: {
           age_group?: string | null
           amount: number
@@ -316,6 +323,7 @@ export type Database = {
           receipt_url: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: Database["public"]["Enums"]["expense_category"]
@@ -352,6 +360,7 @@ export type Database = {
           table_name: string
           timestamp: string | null
         }
+        ComputedFields: never
         Insert: {
           action_by: string
           action_type: string
@@ -385,6 +394,7 @@ export type Database = {
           sale_date: string
           total_amount: number | null
         }
+        ComputedFields: never
         Insert: {
           card_amount?: number
           cash_amount?: number
@@ -395,7 +405,7 @@ export type Database = {
           id?: string
           notes?: string | null
           sale_date?: string
-          total_amount?: number | null
+          total_amount?: never
         }
         Update: {
           card_amount?: number
@@ -407,7 +417,7 @@ export type Database = {
           id?: string
           notes?: string | null
           sale_date?: string
-          total_amount?: number | null
+          total_amount?: never
         }
         Relationships: []
       }
@@ -424,6 +434,7 @@ export type Database = {
           notes: string | null
           sale_date: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           card_amount?: number
@@ -464,6 +475,7 @@ export type Database = {
           subscription_plan: Database["public"]["Enums"]["subscription_plan"]
           zone: Database["public"]["Enums"]["zone_type"]
         }
+        ComputedFields: never
         Insert: {
           coach_name?: string | null
           created_at?: string | null
@@ -515,6 +527,7 @@ export type Database = {
           updated_at: string | null
           vip_started_at: string | null
         }
+        ComputedFields: never
         Insert: {
           barcode: string
           created_at?: string | null
@@ -561,6 +574,7 @@ export type Database = {
           service_id: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string | null
@@ -626,6 +640,7 @@ export type Database = {
           template_id: string | null
           variables: Json | null
         }
+        ComputedFields: never
         Insert: {
           channel?: string
           created_at?: string
@@ -682,21 +697,22 @@ export type Database = {
           description: string | null
           id: string
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id?: string
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           description?: string | null
           id?: string
           setting_key?: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -714,6 +730,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           channels?: string[] | null
           created_at?: string
@@ -750,6 +767,7 @@ export type Database = {
           title: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -791,6 +809,7 @@ export type Database = {
           transaction_id: string | null
           zone: Database["public"]["Enums"]["zone_type"]
         }
+        ComputedFields: never
         Insert: {
           amount: number
           cashier_name?: string | null
@@ -833,6 +852,7 @@ export type Database = {
           session_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -881,6 +901,7 @@ export type Database = {
           updated_at: string
           zone: string | null
         }
+        ComputedFields: never
         Insert: {
           coach_id?: string | null
           created_at?: string
@@ -935,6 +956,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           class_date: string
@@ -983,6 +1005,7 @@ export type Database = {
           token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -1027,6 +1050,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           classes_total?: number | null
           coach_name?: string | null
@@ -1091,6 +1115,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_id: string
           created_at?: string
@@ -1143,6 +1168,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           capacity?: number
           coach_name?: string | null
@@ -1196,6 +1222,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           class_id: string
@@ -1246,6 +1273,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age_max?: number | null
           age_min?: number | null
@@ -1287,6 +1315,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1314,6 +1343,7 @@ export type Database = {
           status: string | null
           whatsapp_sender: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           error_message?: string | null
