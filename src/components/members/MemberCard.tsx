@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -79,6 +81,7 @@ const getMemberStatus = (member: Member) => {
 };
 
 export function MemberCard({ member, onRenew, onViewDetails }: MemberCardProps) {
+  const { t: uiText } = useTranslation();
   const status = getMemberStatus(member);
   const isExpired = status === "expired";
   const isFrozen = status === "frozen";
@@ -128,22 +131,16 @@ export function MemberCard({ member, onRenew, onViewDetails }: MemberCardProps) 
                 : "bg-accent/90 hover:bg-accent"
             )}
           >
-            {isExpired ? (
+            {uiText(isExpired ? (
               <>
-                <UserX className="h-3 w-3 mr-1" />
-                Expired
-              </>
+                <UserX className="h-3 w-3 mr-1" />{uiText("Expired")}</>
             ) : isFrozen ? (
               <>
-                <Snowflake className="h-3 w-3 mr-1" />
-                Frozen
-              </>
+                <Snowflake className="h-3 w-3 mr-1" />{uiText("Frozen")}</>
             ) : (
               <>
-                <UserCheck className="h-3 w-3 mr-1" />
-                Active
-              </>
-            )}
+                <UserCheck className="h-3 w-3 mr-1" />{uiText("Active")}</>
+            ))}
           </Badge>
         </div>
 
@@ -160,9 +157,9 @@ export function MemberCard({ member, onRenew, onViewDetails }: MemberCardProps) 
 
         {/* Services Summary */}
         <div className="flex flex-wrap gap-1.5">
-          {displayServices.length > 0 ? (
+          {uiText(displayServices.length > 0 ? (
             <>
-              {displayServices.map((service) => {
+              {uiText(displayServices.map((service) => {
                 const { color, status: svcStatus } = getServiceStatus(service.expiry_date, service.freeze_status);
                 return (
                   <Badge
@@ -170,24 +167,22 @@ export function MemberCard({ member, onRenew, onViewDetails }: MemberCardProps) 
                     variant="outline"
                     className={cn("text-xs", color)}
                   >
-                    {getZoneLabel(service.zone)}: {svcStatus === 'frozen' ? '❄️ Frozen' : format(new Date(service.expiry_date), 'dd/MM/yy')}
+                    {uiText(getZoneLabel(service.zone))}{uiText(": ")}{uiText(svcStatus === 'frozen' ? '❄️ Frozen' : format(new Date(service.expiry_date), 'dd/MM/yy'))}
                   </Badge>
                 );
-              })}
-              {remainingServicesCount > 0 && (
-                <Badge variant="secondary" className="text-xs">
-                  +{remainingServicesCount} more
-                </Badge>
-              )}
+              }))}
+              {uiText(remainingServicesCount > 0 && (
+                <Badge variant="secondary" className="text-xs">{uiText("+")}{uiText(remainingServicesCount)}{uiText(" more")}</Badge>
+              ))}
             </>
           ) : (
-            <span className="text-xs text-muted-foreground">No active services</span>
-          )}
+            <span className="text-xs text-muted-foreground">{uiText("No active services")}</span>
+          ))}
         </div>
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2 pt-2">
-          {isExpired && (
+          {uiText(isExpired && (
             <Button 
               size="sm" 
               className="flex-1 bg-accent hover:bg-accent/90"
@@ -196,10 +191,8 @@ export function MemberCard({ member, onRenew, onViewDetails }: MemberCardProps) 
                 onRenew(member);
               }}
             >
-              <RefreshCw className="h-4 w-4 mr-1" />
-              Renew
-            </Button>
-          )}
+              <RefreshCw className="h-4 w-4 mr-1" />{uiText("Renew")}</Button>
+          ))}
           <Button 
             variant="ghost" 
             size="sm" 
@@ -208,9 +201,7 @@ export function MemberCard({ member, onRenew, onViewDetails }: MemberCardProps) 
               e.stopPropagation();
               onViewDetails(member);
             }}
-          >
-            View Details
-            <ChevronRight className="h-4 w-4 ml-1" />
+          >{uiText("View Details")}<ChevronRight className="h-4 w-4 ml-1" />
           </Button>
         </div>
       </div>

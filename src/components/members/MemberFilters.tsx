@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -73,6 +75,7 @@ export function MemberFilters({
   members,
   filteredMembers
 }: MemberFiltersProps) {
+  const { t: uiText } = useTranslation();
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [analyticsMonth, setAnalyticsMonth] = useState(format(new Date(), "yyyy-MM"));
 
@@ -114,7 +117,7 @@ export function MemberFilters({
   // Export to Excel
   const handleExport = () => {
     if (filteredMembers.length === 0) {
-      toast.error("No members to export");
+      toast.error(uiText("No members to export"));
       return;
     }
 
@@ -150,7 +153,7 @@ export function MemberFilters({
 
     const fileName = `members_export_${format(new Date(), "yyyy-MM-dd_HHmm")}.xlsx`;
     XLSX.writeFile(wb, fileName);
-    toast.success(`Exported ${filteredMembers.length} members to ${fileName}`);
+    toast.success(uiText(`Exported ${filteredMembers.length} members to ${fileName}`));
   };
 
   return (
@@ -162,7 +165,7 @@ export function MemberFilters({
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by name, ID, or phone..."
+              placeholder={uiText("Search by name, ID, or phone...")}
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               className="pl-10"
@@ -174,14 +177,14 @@ export function MemberFilters({
             <Filter className="h-4 w-4 text-muted-foreground hidden sm:block" />
             <Select value={filterStatus} onValueChange={onFilterStatusChange}>
               <SelectTrigger className="w-[140px]">
-                <SelectValue placeholder="Status" />
+                <SelectValue placeholder={uiText("Status")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="frozen">Frozen</SelectItem>
-                <SelectItem value="expiring">Expiring Soon</SelectItem>
-                <SelectItem value="expired">Expired</SelectItem>
+                <SelectItem value="all">{uiText("All Status")}</SelectItem>
+                <SelectItem value="active">{uiText("Active")}</SelectItem>
+                <SelectItem value="frozen">{uiText("Frozen")}</SelectItem>
+                <SelectItem value="expiring">{uiText("Expiring Soon")}</SelectItem>
+                <SelectItem value="expired">{uiText("Expired")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -189,13 +192,13 @@ export function MemberFilters({
           {/* Zone Filter */}
           <Select value={filterZone} onValueChange={onFilterZoneChange}>
             <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="Zone" />
+              <SelectValue placeholder={uiText("Zone")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Zones</SelectItem>
-              {ZONES.map(zone => (
-                <SelectItem key={zone.value} value={zone.value}>{zone.label}</SelectItem>
-              ))}
+              <SelectItem value="all">{uiText("All Zones")}</SelectItem>
+              {uiText(ZONES.map(zone => (
+                <SelectItem key={zone.value} value={zone.value}>{uiText(zone.label)}</SelectItem>
+              )))}
             </SelectContent>
           </Select>
 
@@ -204,13 +207,13 @@ export function MemberFilters({
             <SortAsc className="h-4 w-4 text-muted-foreground hidden sm:block" />
             <Select value={sortBy} onValueChange={onSortByChange}>
               <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="Sort by" />
+                <SelectValue placeholder={uiText("Sort by")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="newest">Recently Added</SelectItem>
-                <SelectItem value="name">Name (A-Z)</SelectItem>
-                <SelectItem value="expiry">Expiry (Soonest)</SelectItem>
-                <SelectItem value="expiry_desc">Expiry (Latest)</SelectItem>
+                <SelectItem value="newest">{uiText("Recently Added")}</SelectItem>
+                <SelectItem value="name">{uiText("Name (A-Z)")}</SelectItem>
+                <SelectItem value="expiry">{uiText("Expiry (Soonest)")}</SelectItem>
+                <SelectItem value="expiry_desc">{uiText("Expiry (Latest)")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -223,7 +226,7 @@ export function MemberFilters({
             className="gap-2"
           >
             <Download className="h-4 w-4" />
-            <span className="hidden sm:inline">Export</span>
+            <span className="hidden sm:inline">{uiText("Export")}</span>
           </Button>
         </div>
 
@@ -232,46 +235,46 @@ export function MemberFilters({
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5 text-muted-foreground">
               <Users className="h-4 w-4" />
-              <span className="font-medium">{stats.total}</span>
-              <span>members</span>
+              <span className="font-medium">{uiText(stats.total)}</span>
+              <span>{uiText("members")}</span>
             </div>
             
-            <span className="text-border">•</span>
+            <span className="text-border">{uiText("•")}</span>
             
             <div className="flex items-center gap-1.5 text-accent">
               <UserCheck className="h-4 w-4" />
-              <span className="font-medium">{stats.active}</span>
-              <span className="text-muted-foreground">active</span>
+              <span className="font-medium">{uiText(stats.active)}</span>
+              <span className="text-muted-foreground">{uiText("active")}</span>
             </div>
             
-            {stats.expiringSoon > 0 && (
+            {uiText(stats.expiringSoon > 0 && (
               <>
-                <span className="text-border">•</span>
+                <span className="text-border">{uiText("•")}</span>
                 <div className="flex items-center gap-1.5 text-orange-600 dark:text-orange-400">
                   <Clock className="h-4 w-4" />
-                  <span className="font-medium">{stats.expiringSoon}</span>
-                  <span className="text-muted-foreground">expiring soon</span>
+                  <span className="font-medium">{uiText(stats.expiringSoon)}</span>
+                  <span className="text-muted-foreground">{uiText("expiring soon")}</span>
                 </div>
               </>
-            )}
+            ))}
             
-            <span className="text-border">•</span>
+            <span className="text-border">{uiText("•")}</span>
             
-            {stats.frozen > 0 && (
+            {uiText(stats.frozen > 0 && (
               <>
                 <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
                   <Snowflake className="h-4 w-4" />
-                  <span className="font-medium">{stats.frozen}</span>
-                  <span className="text-muted-foreground">frozen</span>
+                  <span className="font-medium">{uiText(stats.frozen)}</span>
+                  <span className="text-muted-foreground">{uiText("frozen")}</span>
                 </div>
-                <span className="text-border">•</span>
+                <span className="text-border">{uiText("•")}</span>
               </>
-            )}
+            ))}
             
             <div className="flex items-center gap-1.5 text-destructive">
               <UserX className="h-4 w-4" />
-              <span className="font-medium">{stats.expired}</span>
-              <span className="text-muted-foreground">expired</span>
+              <span className="font-medium">{uiText(stats.expired)}</span>
+              <span className="text-muted-foreground">{uiText("expired")}</span>
             </div>
           </div>
 
@@ -283,8 +286,8 @@ export function MemberFilters({
             className="gap-2 text-muted-foreground hover:text-foreground"
           >
             <BarChart3 className="h-4 w-4" />
-            <span className="hidden sm:inline">Monthly Stats</span>
-            {showAnalytics ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            <span className="hidden sm:inline">{uiText("Monthly Stats")}</span>
+            {uiText(showAnalytics ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />)}
           </Button>
         </div>
 
@@ -294,23 +297,21 @@ export function MemberFilters({
             <div className="pt-3 border-t border-border/50 space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-medium flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-primary" />
-                  Registrations by Zone
-                </h4>
+                  <BarChart3 className="h-4 w-4 text-primary" />{uiText("Registrations by Zone")}</h4>
                 <Select value={analyticsMonth} onValueChange={setAnalyticsMonth}>
                   <SelectTrigger className="w-[160px] h-8 text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {monthOptions.map(opt => (
-                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
-                    ))}
+                    {uiText(monthOptions.map(opt => (
+                      <SelectItem key={opt.value} value={opt.value}>{uiText(opt.label)}</SelectItem>
+                    )))}
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                {ZONES.map(zone => {
+                {uiText(ZONES.map(zone => {
                   const count = monthlyStats.zoneStats[zone.value] || 0;
                   const percentage = monthlyStats.totalRegistrations > 0 
                     ? ((count / monthlyStats.totalRegistrations) * 100).toFixed(0) 
@@ -321,20 +322,20 @@ export function MemberFilters({
                       key={zone.value}
                       className="p-3 rounded-lg bg-muted/50 border border-border/50 text-center"
                     >
-                      <p className="text-xs text-muted-foreground truncate">{zone.label}</p>
-                      <p className="text-lg font-bold text-foreground">{count}</p>
-                      {monthlyStats.totalRegistrations > 0 && (
-                        <p className="text-xs text-muted-foreground">{percentage}%</p>
-                      )}
+                      <p className="text-xs text-muted-foreground truncate">{uiText(zone.label)}</p>
+                      <p className="text-lg font-bold text-foreground">{uiText(count)}</p>
+                      {uiText(monthlyStats.totalRegistrations > 0 && (
+                        <p className="text-xs text-muted-foreground">{uiText(percentage)}{uiText("%")}</p>
+                      ))}
                     </div>
                   );
-                })}
+                }))}
               </div>
 
               <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <span>Total registrations in {monthOptions.find(m => m.value === analyticsMonth)?.label}:</span>
+                <span>{uiText("Total registrations in ")}{uiText(monthOptions.find(m => m.value === analyticsMonth)?.label)}{uiText(":")}</span>
                 <Badge variant="secondary" className="font-bold">
-                  {monthlyStats.totalRegistrations}
+                  {uiText(monthlyStats.totalRegistrations)}
                 </Badge>
               </div>
             </div>
@@ -342,20 +343,17 @@ export function MemberFilters({
         </Collapsible>
 
         {/* Active Filters */}
-        {(filterZone !== "all" || filterStatus !== "all" || search) && (
+        {uiText((filterZone !== "all" || filterStatus !== "all" || search) && (
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/50">
-            <span className="text-xs text-muted-foreground font-medium">Filters:</span>
-            {search && (
-              <Badge variant="secondary" className="text-xs">
-                Search: "{search}"
+            <span className="text-xs text-muted-foreground font-medium">{uiText("Filters:")}</span>
+            {uiText(search && (
+              <Badge variant="secondary" className="text-xs">{uiText("Search: \"")}{uiText(search)}{uiText("\"")}</Badge>
+            ))}
+            {uiText(filterZone !== "all" && (
+              <Badge variant="secondary" className="text-xs bg-primary/10 text-primary">{uiText("Zone: ")}{uiText(ZONES.find(z => z.value === filterZone)?.label || filterZone)}
               </Badge>
-            )}
-            {filterZone !== "all" && (
-              <Badge variant="secondary" className="text-xs bg-primary/10 text-primary">
-                Zone: {ZONES.find(z => z.value === filterZone)?.label || filterZone}
-              </Badge>
-            )}
-            {filterStatus !== "all" && (
+            ))}
+            {uiText(filterStatus !== "all" && (
               <Badge 
                 variant="secondary" 
                 className={cn(
@@ -365,12 +363,11 @@ export function MemberFilters({
                   filterStatus === "expiring" && "bg-orange-100 text-orange-700 dark:bg-orange-900/30",
                   filterStatus === "expired" && "bg-destructive/10 text-destructive"
                 )}
-              >
-                Status: {filterStatus}
+              >{uiText("Status: ")}{uiText(filterStatus)}
               </Badge>
-            )}
+            ))}
           </div>
-        )}
+        ))}
       </CardContent>
     </Card>
   );

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,6 +31,7 @@ interface ServicePopularity {
 }
 
 const EnhancedAnalytics = () => {
+  const { t: uiText } = useTranslation();
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState<GrowthMetrics>({
     memberGrowth: 0,
@@ -224,14 +227,14 @@ const EnhancedAnalytics = () => {
   if (loading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[...Array(8)].map((_, i) => (
+        {uiText([...Array(8)].map((_, i) => (
           <Card key={i} className="animate-pulse">
             <CardContent className="p-6">
               <div className="h-4 bg-muted rounded w-1/2 mb-4" />
               <div className="h-8 bg-muted rounded w-3/4" />
             </CardContent>
           </Card>
-        ))}
+        )))}
       </div>
     );
   }
@@ -239,9 +242,7 @@ const EnhancedAnalytics = () => {
   return (
     <div className="space-y-6">
       <h3 className="text-xl font-semibold flex items-center gap-2">
-        <Activity className="h-5 w-5 text-primary" />
-        Growth & Performance Metrics
-      </h3>
+        <Activity className="h-5 w-5 text-primary" />{uiText("Growth & Performance Metrics")}</h3>
 
       {/* Growth Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -251,25 +252,22 @@ const EnhancedAnalytics = () => {
         )}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Member Growth
-            </CardTitle>
+              <Users className="h-4 w-4" />{uiText("Member Growth")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              {metrics.memberGrowth >= 0 ? (
+              {uiText(metrics.memberGrowth >= 0 ? (
                 <TrendingUp className="h-5 w-5 text-accent" />
               ) : (
                 <TrendingDown className="h-5 w-5 text-destructive" />
-              )}
+              ))}
               <span className={cn(
                 "text-2xl font-bold",
                 metrics.memberGrowth >= 0 ? "text-accent" : "text-destructive"
               )}>
-                {metrics.memberGrowth >= 0 ? "+" : ""}{metrics.memberGrowth.toFixed(1)}%
-              </span>
+                {uiText(metrics.memberGrowth >= 0 ? "+" : "")}{uiText(metrics.memberGrowth.toFixed(1))}{uiText("%")}</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">vs last month</p>
+            <p className="text-xs text-muted-foreground mt-1">{uiText("vs last month")}</p>
           </CardContent>
         </Card>
 
@@ -279,25 +277,22 @@ const EnhancedAnalytics = () => {
         )}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Target className="h-4 w-4" />
-              Revenue Growth
-            </CardTitle>
+              <Target className="h-4 w-4" />{uiText("Revenue Growth")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              {metrics.revenueGrowth >= 0 ? (
+              {uiText(metrics.revenueGrowth >= 0 ? (
                 <TrendingUp className="h-5 w-5 text-accent" />
               ) : (
                 <TrendingDown className="h-5 w-5 text-destructive" />
-              )}
+              ))}
               <span className={cn(
                 "text-2xl font-bold",
                 metrics.revenueGrowth >= 0 ? "text-accent" : "text-destructive"
               )}>
-                {metrics.revenueGrowth >= 0 ? "+" : ""}{metrics.revenueGrowth.toFixed(1)}%
-              </span>
+                {uiText(metrics.revenueGrowth >= 0 ? "+" : "")}{uiText(metrics.revenueGrowth.toFixed(1))}{uiText("%")}</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">vs last month</p>
+            <p className="text-xs text-muted-foreground mt-1">{uiText("vs last month")}</p>
           </CardContent>
         </Card>
 
@@ -307,42 +302,36 @@ const EnhancedAnalytics = () => {
         )}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Calendar className="h-4 w-4" />
-              Attendance Growth
-            </CardTitle>
+              <Calendar className="h-4 w-4" />{uiText("Attendance Growth")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              {metrics.attendanceGrowth >= 0 ? (
+              {uiText(metrics.attendanceGrowth >= 0 ? (
                 <TrendingUp className="h-5 w-5 text-primary" />
               ) : (
                 <TrendingDown className="h-5 w-5 text-destructive" />
-              )}
+              ))}
               <span className={cn(
                 "text-2xl font-bold",
                 metrics.attendanceGrowth >= 0 ? "text-primary" : "text-destructive"
               )}>
-                {metrics.attendanceGrowth >= 0 ? "+" : ""}{metrics.attendanceGrowth.toFixed(1)}%
-              </span>
+                {uiText(metrics.attendanceGrowth >= 0 ? "+" : "")}{uiText(metrics.attendanceGrowth.toFixed(1))}{uiText("%")}</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-1">vs last week</p>
+            <p className="text-xs text-muted-foreground mt-1">{uiText("vs last week")}</p>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-primary stat-card-hover">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Clock className="h-4 w-4" />
-              Peak Hour
-            </CardTitle>
+              <Clock className="h-4 w-4" />{uiText("Peak Hour")}</CardTitle>
           </CardHeader>
           <CardContent>
             <span className="text-2xl font-bold text-primary">
-              {formatHour(metrics.peakHour)}
+              {uiText(formatHour(metrics.peakHour))}
             </span>
             <p className="text-xs text-muted-foreground mt-1">
-              {metrics.peakHourCount} check-ins this week
-            </p>
+              {uiText(metrics.peakHourCount)}{uiText(" check-ins this week")}</p>
           </CardContent>
         </Card>
       </div>
@@ -352,14 +341,11 @@ const EnhancedAnalytics = () => {
         <Card className="border-l-4 border-l-accent stat-card-hover">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <UserCheck className="h-4 w-4" />
-              Retention Rate
-            </CardTitle>
+              <UserCheck className="h-4 w-4" />{uiText("Retention Rate")}</CardTitle>
           </CardHeader>
           <CardContent>
             <span className="text-3xl font-bold text-accent">
-              {metrics.retentionRate.toFixed(1)}%
-            </span>
+              {uiText(metrics.retentionRate.toFixed(1))}{uiText("%")}</span>
             <Progress 
               value={metrics.retentionRate} 
               className="mt-2 h-2"
@@ -370,14 +356,11 @@ const EnhancedAnalytics = () => {
         <Card className="border-l-4 border-l-destructive stat-card-hover">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <UserX className="h-4 w-4" />
-              Churn Rate
-            </CardTitle>
+              <UserX className="h-4 w-4" />{uiText("Churn Rate")}</CardTitle>
           </CardHeader>
           <CardContent>
             <span className="text-3xl font-bold text-destructive">
-              {metrics.churnRate.toFixed(1)}%
-            </span>
+              {uiText(metrics.churnRate.toFixed(1))}{uiText("%")}</span>
             <Progress 
               value={metrics.churnRate} 
               className="mt-2 h-2 [&>div]:bg-destructive"
@@ -391,20 +374,16 @@ const EnhancedAnalytics = () => {
         )}>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4" />
-              At-Risk Members
-            </CardTitle>
+              <AlertTriangle className="h-4 w-4" />{uiText("At-Risk Members")}</CardTitle>
           </CardHeader>
           <CardContent>
             <span className={cn(
               "text-3xl font-bold",
               metrics.atRiskMembers > 0 ? "text-[hsl(var(--power))]" : "text-accent"
             )}>
-              {metrics.atRiskMembers}
+              {uiText(metrics.atRiskMembers)}
             </span>
-            <p className="text-xs text-muted-foreground mt-1">
-              Expiring within 7 days
-            </p>
+            <p className="text-xs text-muted-foreground mt-1">{uiText("Expiring within 7 days")}</p>
           </CardContent>
         </Card>
       </div>
@@ -413,26 +392,23 @@ const EnhancedAnalytics = () => {
       <Card className="stat-card-hover">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Target className="h-5 w-5 text-primary" />
-            Service Popularity
-          </CardTitle>
+            <Target className="h-5 w-5 text-primary" />{uiText("Service Popularity")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {servicePopularity.slice(0, 6).map((service, index) => (
+            {uiText(servicePopularity.slice(0, 6).map((service, index) => (
               <div key={service.zone} className="space-y-1">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium">{getZoneLabel(service.zone)}</span>
+                  <span className="font-medium">{uiText(getZoneLabel(service.zone))}</span>
                   <span className="text-muted-foreground">
-                    {service.count} members ({service.percentage.toFixed(1)}%)
-                  </span>
+                    {uiText(service.count)}{uiText(" members (")}{uiText(service.percentage.toFixed(1))}{uiText("%)")}</span>
                 </div>
                 <Progress 
                   value={service.percentage} 
                   className="h-2"
                 />
               </div>
-            ))}
+            )))}
           </div>
         </CardContent>
       </Card>
@@ -440,15 +416,12 @@ const EnhancedAnalytics = () => {
       {/* Avg Revenue Per Member */}
       <Card className="border-l-4 border-l-accent stat-card-hover">
         <CardHeader>
-          <CardTitle className="text-lg">Average Revenue Per Member</CardTitle>
+          <CardTitle className="text-lg">{uiText("Average Revenue Per Member")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-4xl font-bold text-accent">
-            AED {metrics.avgRevenuePerMember.toFixed(2)}
+          <span className="text-4xl font-bold text-accent">{uiText("AED ")}{uiText(metrics.avgRevenuePerMember.toFixed(2))}
           </span>
-          <p className="text-muted-foreground mt-2">
-            Based on last 2 months of revenue data
-          </p>
+          <p className="text-muted-foreground mt-2">{uiText("Based on last 2 months of revenue data")}</p>
         </CardContent>
       </Card>
     </div>

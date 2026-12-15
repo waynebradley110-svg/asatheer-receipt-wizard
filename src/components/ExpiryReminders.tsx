@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +18,7 @@ interface ExpiringMember {
 }
 
 export const ExpiryReminders = () => {
+  const { t: uiText } = useTranslation();
   const [expiringMembers, setExpiringMembers] = useState<ExpiringMember[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -99,9 +102,7 @@ export const ExpiryReminders = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
-            Membership Expiry Reminders
-          </CardTitle>
+            <Calendar className="h-5 w-5" />{uiText("Membership Expiry Reminders")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-center py-4">
@@ -117,14 +118,10 @@ export const ExpiryReminders = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
-            Membership Expiry Reminders
-          </CardTitle>
+            <Calendar className="h-5 w-5" />{uiText("Membership Expiry Reminders")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground text-center py-4">
-            No memberships expiring in the next 30 days
-          </p>
+          <p className="text-sm text-muted-foreground text-center py-4">{uiText("No memberships expiring in the next 30 days")}</p>
         </CardContent>
       </Card>
     );
@@ -137,10 +134,10 @@ export const ExpiryReminders = () => {
           <div className="p-2 rounded-lg bg-[hsl(var(--power))]/10">
             <AlertCircle className="h-5 w-5 text-[hsl(var(--power))]" />
           </div>
-          <span>Membership Expiry Reminders</span>
+          <span>{uiText("Membership Expiry Reminders")}</span>
           <Badge variant="secondary" className="bg-[hsl(var(--power))]/10 text-[hsl(var(--power))] border-[hsl(var(--power))]/20">
             <Clock className="h-3 w-3 mr-1" />
-            {expiringMembers.length}
+            {uiText(expiringMembers.length)}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -163,11 +160,9 @@ export const ExpiryReminders = () => {
                     )}
                   >
                     <Clock className="h-3 w-3" />
-                    {member.days_until_expiry}d
-                  </Badge>
+                    {uiText(member.days_until_expiry)}{uiText("d")}</Badge>
                 </div>
-                <p className="text-sm text-muted-foreground truncate">
-                  ID: {member.member_id} | Expires: {new Date(member.expiry_date).toLocaleDateString()}
+                <p className="text-sm text-muted-foreground truncate">{uiText("ID: ")}{member.member_id}{uiText(" | Expires: ")}{uiText(new Date(member.expiry_date).toLocaleDateString())}
                 </p>
               </div>
               <WhatsAppButton
@@ -176,9 +171,7 @@ export const ExpiryReminders = () => {
                 variant="default"
                 size="sm"
                 className="w-full sm:w-auto shrink-0"
-              >
-                Send Reminder
-              </WhatsAppButton>
+              >{uiText("Send Reminder")}</WhatsAppButton>
             </div>
           ))}
         </div>

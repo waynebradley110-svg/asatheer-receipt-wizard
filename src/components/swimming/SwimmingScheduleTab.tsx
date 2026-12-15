@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -72,6 +74,7 @@ export function SwimmingScheduleTab({
   onOpenNewHandled?: () => void;
   onChanged?: () => void;
 }) {
+  const { t: uiText } = useTranslation();
   const [classes, setClasses] = useState<SwimmingClassRow[]>([]);
   const [exceptions, setExceptions] = useState<(SwimClassException & { class_id: string })[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -95,7 +98,7 @@ export function SwimmingScheduleTab({
       supabase.from("swimming_enrollments").select("class_id").eq("status", "active"),
     ]);
     if (cls.error) {
-      toast.error("Could not load swimming classes");
+      toast.error(uiText("Could not load swimming classes"));
       return;
     }
     setClasses((cls.data || []) as SwimmingClassRow[]);
@@ -153,7 +156,7 @@ export function SwimmingScheduleTab({
 
   const handleSave = async () => {
     if (!form.start_time || !form.end_time) {
-      toast.error("Start and end time are required");
+      toast.error(uiText("Start and end time are required"));
       return;
     }
     setSaving(true);
@@ -174,10 +177,10 @@ export function SwimmingScheduleTab({
       : await supabase.from("swimming_classes").insert([payload]);
     setSaving(false);
     if (error) {
-      toast.error(getGenericError(error, "Could not save class"));
+      toast.error(uiText(getGenericError(error, "Could not save class")));
       return;
     }
-    toast.success(editingId ? "Class updated — schedules follow automatically" : "Class created");
+    toast.success(uiText(editingId ? "Class updated — schedules follow automatically" : "Class created"));
     setDialogOpen(false);
     fetchAll();
     onChanged?.();
@@ -188,7 +191,7 @@ export function SwimmingScheduleTab({
       .from("swimming_classes")
       .update({ is_active: !c.is_active })
       .eq("id", c.id);
-    if (error) return toast.error("Could not update class");
+    if (error) return toast.error(uiText("Could not update class"));
     fetchAll();
   };
 
@@ -218,10 +221,10 @@ export function SwimmingScheduleTab({
       .from("swimming_class_exceptions")
       .upsert(payload, { onConflict: "class_id,original_date" });
     if (error) {
-      toast.error(getGenericError(error, "Could not save change"));
+      toast.error(uiText(getGenericError(error, "Could not save change")));
       return;
     }
-    toast.success("Saved — parent calendars updated");
+    toast.success(uiText("Saved — parent calendars updated"));
     setExDialog(null);
     fetchAll();
   };
@@ -232,8 +235,8 @@ export function SwimmingScheduleTab({
       .delete()
       .eq("class_id", o.classId)
       .eq("original_date", o.originalDate);
-    if (error) return toast.error("Could not restore class");
-    toast.success("Class restored");
+    if (error) return toast.error(uiText("Could not restore class"));
+    toast.success(uiText("Class restored"));
     fetchAll();
   };
 
@@ -241,7 +244,7 @@ export function SwimmingScheduleTab({
     <div className="space-y-6">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <CardTitle>Weekly Classes</CardTitle>
+          <CardTitle>{uiText("Weekly Classes")}</CardTitle>
           <Button
             size="sm"
             onClick={() => {
@@ -250,62 +253,59 @@ export function SwimmingScheduleTab({
               setDialogOpen(true);
             }}
           >
-            <Plus className="mr-1 h-4 w-4" /> New Class
-          </Button>
+            <Plus className="mr-1 h-4 w-4" />{uiText(" New Class")}</Button>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Class</TableHead>
-                <TableHead>Program</TableHead>
-                <TableHead>Day</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Coach</TableHead>
-                <TableHead>Pool</TableHead>
-                <TableHead>Enrolled</TableHead>
-                <TableHead>Runs</TableHead>
+                <TableHead>{uiText("Class")}</TableHead>
+                <TableHead>{uiText("Program")}</TableHead>
+                <TableHead>{uiText("Day")}</TableHead>
+                <TableHead>{uiText("Time")}</TableHead>
+                <TableHead>{uiText("Coach")}</TableHead>
+                <TableHead>{uiText("Pool")}</TableHead>
+                <TableHead>{uiText("Enrolled")}</TableHead>
+                <TableHead>{uiText("Runs")}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
               {classes.map((c) => (
                 <TableRow key={c.id} className={c.is_active ? "" : "opacity-50"}>
-                  <TableCell className="font-medium">{c.title || "Swimming Class"}</TableCell>
-                  <TableCell>{programName(c.program_id) || "-"}</TableCell>
-                  <TableCell>{DAY_NAMES[c.day_of_week]}</TableCell>
+                  <TableCell className="font-medium">{uiText(c.title || "Swimming Class")}</TableCell>
+                  <TableCell>{uiText(programName(c.program_id) || "-")}</TableCell>
+                  <TableCell>{uiText(DAY_NAMES[c.day_of_week])}</TableCell>
                   <TableCell>
-                    {formatTime(c.start_time)} – {formatTime(c.end_time)}
+                    {uiText(formatTime(c.start_time))}{uiText(" – ")}{uiText(formatTime(c.end_time))}
                   </TableCell>
                   <TableCell>{c.coach_name || "-"}</TableCell>
-                  <TableCell>{c.pool_name || "-"}</TableCell>
+                  <TableCell>{uiText(c.pool_name || "-")}</TableCell>
                   <TableCell>
                     <span className="flex items-center gap-1">
                       <Users className="h-3 w-3" />
-                      {counts[c.id] || 0}/{c.capacity}
+                      {uiText(counts[c.id] || 0)}{uiText("/")}{uiText(c.capacity)}
                     </span>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {format(new Date(c.start_date), "dd/MM/yy")} →{" "}
-                    {c.end_date ? format(new Date(c.end_date), "dd/MM/yy") : "ongoing"}
+                    {uiText(format(new Date(c.start_date), "dd/MM/yy"))}{uiText(" →")}{uiText(" ")}
+                    {uiText(c.end_date ? format(new Date(c.end_date), "dd/MM/yy") : "ongoing")}
                   </TableCell>
                   <TableCell className="space-x-2 whitespace-nowrap">
                     <Button variant="outline" size="sm" onClick={() => openEdit(c)}>
                       <Pencil className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => toggleActive(c)}>
-                      {c.is_active ? "Disable" : "Enable"}
+                      {uiText(c.is_active ? "Disable" : "Enable")}
                     </Button>
                   </TableCell>
                 </TableRow>
               ))}
-              {classes.length === 0 && (
+              {uiText(classes.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground">
-                    No classes yet
-                  </TableCell>
+                  <TableCell colSpan={9} className="text-center text-muted-foreground">{uiText("No classes yet")}</TableCell>
                 </TableRow>
-              )}
+              ))}
             </TableBody>
           </Table>
         </CardContent>
@@ -314,34 +314,33 @@ export function SwimmingScheduleTab({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CalendarClock className="h-5 w-5" /> Next 4 Weeks
-          </CardTitle>
+            <CalendarClock className="h-5 w-5" />{uiText(" Next 4 Weeks")}</CardTitle>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Day</TableHead>
-                <TableHead>Class</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Coach</TableHead>
-                <TableHead>Pool</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{uiText("Date")}</TableHead>
+                <TableHead>{uiText("Day")}</TableHead>
+                <TableHead>{uiText("Class")}</TableHead>
+                <TableHead>{uiText("Time")}</TableHead>
+                <TableHead>{uiText("Coach")}</TableHead>
+                <TableHead>{uiText("Pool")}</TableHead>
+                <TableHead>{uiText("Status")}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {upcoming.map((o, i) => (
+              {uiText(upcoming.map((o, i) => (
                 <TableRow key={`${o.classId}-${o.originalDate}-${i}`}>
-                  <TableCell>{format(new Date(o.date), "dd/MM/yyyy")}</TableCell>
-                  <TableCell>{DAY_NAMES[new Date(o.date).getDay()]}</TableCell>
-                  <TableCell>{o.className}</TableCell>
+                  <TableCell>{uiText(format(new Date(o.date), "dd/MM/yyyy"))}</TableCell>
+                  <TableCell>{uiText(DAY_NAMES[new Date(o.date).getDay()])}</TableCell>
+                  <TableCell>{uiText(o.className)}</TableCell>
                   <TableCell>
-                    {formatTime(o.startTime)} – {formatTime(o.endTime)}
+                    {uiText(formatTime(o.startTime))}{uiText(" – ")}{uiText(formatTime(o.endTime))}
                   </TableCell>
-                  <TableCell>{o.coach || "-"}</TableCell>
-                  <TableCell>{o.pool || "-"}</TableCell>
+                  <TableCell>{uiText(o.coach || "-")}</TableCell>
+                  <TableCell>{uiText(o.pool || "-")}</TableCell>
                   <TableCell>
                     <Badge
                       variant={
@@ -352,29 +351,23 @@ export function SwimmingScheduleTab({
                             : "default"
                       }
                     >
-                      {o.status}
+                      {uiText(o.status)}
                     </Badge>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {o.status === "scheduled" ? (
-                      <Button variant="outline" size="sm" onClick={() => openException(o)}>
-                        Cancel / Move
-                      </Button>
+                    {uiText(o.status === "scheduled" ? (
+                      <Button variant="outline" size="sm" onClick={() => openException(o)}>{uiText("Cancel / Move")}</Button>
                     ) : (
-                      <Button variant="ghost" size="sm" onClick={() => clearException(o)}>
-                        Restore
-                      </Button>
-                    )}
+                      <Button variant="ghost" size="sm" onClick={() => clearException(o)}>{uiText("Restore")}</Button>
+                    ))}
                   </TableCell>
+                </TableRow>
+              )))}
+              {uiText(upcoming.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground">{uiText("No upcoming classes")}</TableCell>
                 </TableRow>
               ))}
-              {upcoming.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground">
-                    No upcoming classes
-                  </TableCell>
-                </TableRow>
-              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -383,38 +376,38 @@ export function SwimmingScheduleTab({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Edit Class" : "New Class"}</DialogTitle>
+            <DialogTitle>{uiText(editingId ? "Edit Class" : "New Class")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Class Title</Label>
+              <Label>{uiText("Class Title")}</Label>
               <Input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="Kids Beginner - Afternoon"
+                placeholder={uiText("Kids Beginner - Afternoon")}
               />
             </div>
             <div className="space-y-2">
-              <Label>Program</Label>
+              <Label>{uiText("Program")}</Label>
               <Select
                 value={form.program_id}
                 onValueChange={(v) => setForm({ ...form, program_id: v })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select program" />
+                  <SelectValue placeholder={uiText("Select program")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {programs.map((p) => (
+                  {uiText(programs.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name}
+                      {uiText(p.name)}
                     </SelectItem>
-                  ))}
+                  )))}
                 </SelectContent>
               </Select>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Day of Week</Label>
+                <Label>{uiText("Day of Week")}</Label>
                 <Select
                   value={form.day_of_week}
                   onValueChange={(v) => setForm({ ...form, day_of_week: v })}
@@ -423,16 +416,16 @@ export function SwimmingScheduleTab({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {DAY_NAMES.map((d, i) => (
+                    {uiText(DAY_NAMES.map((d, i) => (
                       <SelectItem key={d} value={String(i)}>
-                        {d}
+                        {uiText(d)}
                       </SelectItem>
-                    ))}
+                    )))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Capacity</Label>
+                <Label>{uiText("Capacity")}</Label>
                 <Input
                   type="number"
                   value={form.capacity}
@@ -440,7 +433,7 @@ export function SwimmingScheduleTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Start Time</Label>
+                <Label>{uiText("Start Time")}</Label>
                 <Input
                   type="time"
                   value={form.start_time}
@@ -448,7 +441,7 @@ export function SwimmingScheduleTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label>End Time</Label>
+                <Label>{uiText("End Time")}</Label>
                 <Input
                   type="time"
                   value={form.end_time}
@@ -456,21 +449,21 @@ export function SwimmingScheduleTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Coach</Label>
+                <Label>{uiText("Coach")}</Label>
                 <Input
                   value={form.coach_name}
                   onChange={(e) => setForm({ ...form, coach_name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Pool</Label>
+                <Label>{uiText("Pool")}</Label>
                 <Input
                   value={form.pool_name}
                   onChange={(e) => setForm({ ...form, pool_name: e.target.value })}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Start Date</Label>
+                <Label>{uiText("Start Date")}</Label>
                 <Input
                   type="date"
                   value={form.start_date}
@@ -478,7 +471,7 @@ export function SwimmingScheduleTab({
                 />
               </div>
               <div className="space-y-2">
-                <Label>End Date</Label>
+                <Label>{uiText("End Date")}</Label>
                 <Input
                   type="date"
                   value={form.end_date}
@@ -488,11 +481,9 @@ export function SwimmingScheduleTab({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>{uiText("Cancel")}</Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? "Saving..." : "Save"}
+              {uiText(saving ? "Saving..." : "Save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -502,26 +493,25 @@ export function SwimmingScheduleTab({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {exDialog && format(new Date(exDialog.date), "dd MMM yyyy")} — Cancel or Move
-            </DialogTitle>
+              {uiText(exDialog && format(new Date(exDialog.date), "dd MMM yyyy"))}{uiText(" — Cancel or Move")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>What happened?</Label>
+              <Label>{uiText("What happened?")}</Label>
               <Select value={exForm.status} onValueChange={(v) => setExForm({ ...exForm, status: v })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cancelled">Cancelled</SelectItem>
-                  <SelectItem value="rescheduled">Rescheduled</SelectItem>
+                  <SelectItem value="cancelled">{uiText("Cancelled")}</SelectItem>
+                  <SelectItem value="rescheduled">{uiText("Rescheduled")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            {exForm.status === "rescheduled" && (
+            {uiText(exForm.status === "rescheduled" && (
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>New Date</Label>
+                  <Label>{uiText("New Date")}</Label>
                   <Input
                     type="date"
                     value={exForm.new_date}
@@ -529,7 +519,7 @@ export function SwimmingScheduleTab({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>New Start</Label>
+                  <Label>{uiText("New Start")}</Label>
                   <Input
                     type="time"
                     value={exForm.new_start_time}
@@ -537,7 +527,7 @@ export function SwimmingScheduleTab({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>New End</Label>
+                  <Label>{uiText("New End")}</Label>
                   <Input
                     type="time"
                     value={exForm.new_end_time}
@@ -545,21 +535,19 @@ export function SwimmingScheduleTab({
                   />
                 </div>
               </div>
-            )}
+            ))}
             <div className="space-y-2">
-              <Label>Reason</Label>
+              <Label>{uiText("Reason")}</Label>
               <Input
                 value={exForm.reason}
                 onChange={(e) => setExForm({ ...exForm, reason: e.target.value })}
-                placeholder="Optional"
+                placeholder={uiText("Optional")}
               />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setExDialog(null)}>
-              Cancel
-            </Button>
-            <Button onClick={saveException}>Save</Button>
+            <Button variant="outline" onClick={() => setExDialog(null)}>{uiText("Cancel")}</Button>
+            <Button onClick={saveException}>{uiText("Save")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

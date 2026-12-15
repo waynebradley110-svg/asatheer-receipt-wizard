@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
@@ -30,6 +32,7 @@ interface DailyData {
 type DateRange = "today" | "yesterday" | "7days" | "30days" | "thisMonth" | "lastMonth";
 
 const AdvancedAnalytics = () => {
+  const { t: uiText } = useTranslation();
   const [dateRange, setDateRange] = useState<DateRange>("30days");
   const [selectedZone, setSelectedZone] = useState<string>("all");
   const [loading, setLoading] = useState(true);
@@ -346,64 +349,50 @@ const AdvancedAnalytics = () => {
             variant={dateRange === "today" ? "default" : "outline"}
             onClick={() => setDateRange("today")}
             size="sm"
-          >
-            Today
-          </Button>
+          >{uiText("Today")}</Button>
           <Button
             variant={dateRange === "yesterday" ? "default" : "outline"}
             onClick={() => setDateRange("yesterday")}
             size="sm"
-          >
-            Yesterday
-          </Button>
+          >{uiText("Yesterday")}</Button>
           <Button
             variant={dateRange === "7days" ? "default" : "outline"}
             onClick={() => setDateRange("7days")}
             size="sm"
-          >
-            Last 7 Days
-          </Button>
+          >{uiText("Last 7 Days")}</Button>
           <Button
             variant={dateRange === "30days" ? "default" : "outline"}
             onClick={() => setDateRange("30days")}
             size="sm"
-          >
-            Last 30 Days
-          </Button>
+          >{uiText("Last 30 Days")}</Button>
           <Button
             variant={dateRange === "thisMonth" ? "default" : "outline"}
             onClick={() => setDateRange("thisMonth")}
             size="sm"
-          >
-            This Month
-          </Button>
+          >{uiText("This Month")}</Button>
           <Button
             variant={dateRange === "lastMonth" ? "default" : "outline"}
             onClick={() => setDateRange("lastMonth")}
             size="sm"
-          >
-            Last Month
-          </Button>
+          >{uiText("Last Month")}</Button>
         </div>
 
         <div className="flex gap-2 items-center">
           <Select value={selectedZone} onValueChange={setSelectedZone}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="Select zone" />
+              <SelectValue placeholder={uiText("Select zone")} />
             </SelectTrigger>
             <SelectContent>
-              {zones.map((zone) => (
+              {uiText(zones.map((zone) => (
                 <SelectItem key={zone.value} value={zone.value}>
-                  {zone.label}
+                  {uiText(zone.label)}
                 </SelectItem>
-              ))}
+              )))}
             </SelectContent>
           </Select>
 
           <Button onClick={exportToExcel} variant="outline" size="sm">
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
+            <Download className="h-4 w-4 mr-2" />{uiText("Export")}</Button>
         </div>
       </div>
 
@@ -412,17 +401,16 @@ const AdvancedAnalytics = () => {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Revenue</p>
-              <p className="text-2xl font-bold">AED {totalStats.totalRevenue.toFixed(2)}</p>
+              <p className="text-sm text-muted-foreground">{uiText("Total Revenue")}</p>
+              <p className="text-2xl font-bold">{uiText("AED ")}{uiText(totalStats.totalRevenue.toFixed(2))}</p>
               <div className="flex items-center mt-2 text-sm">
-                {totalStats.growthPercentage >= 0 ? (
+                {uiText(totalStats.growthPercentage >= 0 ? (
                   <TrendingUp className="h-4 w-4 text-green-500 mr-1" />
                 ) : (
                   <TrendingDown className="h-4 w-4 text-red-500 mr-1" />
-                )}
+                ))}
                 <span className={totalStats.growthPercentage >= 0 ? "text-green-500" : "text-red-500"}>
-                  {totalStats.growthPercentage.toFixed(1)}%
-                </span>
+                  {uiText(totalStats.growthPercentage.toFixed(1))}{uiText("%")}</span>
               </div>
             </div>
             <DollarSign className="h-8 w-8 text-muted-foreground" />
@@ -432,9 +420,9 @@ const AdvancedAnalytics = () => {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Best Performing</p>
-              <p className="text-2xl font-bold capitalize">{bestZone.zone.replace("_", " ")}</p>
-              <p className="text-sm text-muted-foreground mt-2">AED {bestZone.revenue.toFixed(2)}</p>
+              <p className="text-sm text-muted-foreground">{uiText("Best Performing")}</p>
+              <p className="text-2xl font-bold capitalize">{uiText(bestZone.zone.replace("_", " "))}</p>
+              <p className="text-sm text-muted-foreground mt-2">{uiText("AED ")}{uiText(bestZone.revenue.toFixed(2))}</p>
             </div>
             <Activity className="h-8 w-8 text-muted-foreground" />
           </div>
@@ -443,10 +431,9 @@ const AdvancedAnalytics = () => {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Total Transactions</p>
-              <p className="text-2xl font-bold">{totalStats.transactionCount}</p>
-              <p className="text-sm text-muted-foreground mt-2">
-                Avg: AED {(totalStats.totalRevenue / totalStats.transactionCount || 0).toFixed(2)}
+              <p className="text-sm text-muted-foreground">{uiText("Total Transactions")}</p>
+              <p className="text-2xl font-bold">{uiText(totalStats.transactionCount)}</p>
+              <p className="text-sm text-muted-foreground mt-2">{uiText("Avg: AED ")}{uiText((totalStats.totalRevenue / totalStats.transactionCount || 0).toFixed(2))}
               </p>
             </div>
             <CreditCard className="h-8 w-8 text-muted-foreground" />
@@ -456,10 +443,10 @@ const AdvancedAnalytics = () => {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-muted-foreground">Payment Split</p>
+              <p className="text-sm text-muted-foreground">{uiText("Payment Split")}</p>
               <div className="mt-2">
-                <p className="text-sm">💰 Cash: {((totalStats.totalCash / totalStats.totalRevenue) * 100 || 0).toFixed(1)}%</p>
-                <p className="text-sm">💳 Card: {((totalStats.totalCard / totalStats.totalRevenue) * 100 || 0).toFixed(1)}%</p>
+                <p className="text-sm">{uiText("💰 Cash: ")}{uiText(((totalStats.totalCash / totalStats.totalRevenue) * 100 || 0).toFixed(1))}{uiText("%")}</p>
+                <p className="text-sm">{uiText("💳 Card: ")}{uiText(((totalStats.totalCard / totalStats.totalRevenue) * 100 || 0).toFixed(1))}{uiText("%")}</p>
               </div>
             </div>
             <DollarSign className="h-8 w-8 text-muted-foreground" />
@@ -470,28 +457,28 @@ const AdvancedAnalytics = () => {
       {/* Charts */}
       <Tabs defaultValue="trend" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="trend">Revenue Trend</TabsTrigger>
-          <TabsTrigger value="comparison">Zone Comparison</TabsTrigger>
-          <TabsTrigger value="distribution">Distribution</TabsTrigger>
+          <TabsTrigger value="trend">{uiText("Revenue Trend")}</TabsTrigger>
+          <TabsTrigger value="comparison">{uiText("Zone Comparison")}</TabsTrigger>
+          <TabsTrigger value="distribution">{uiText("Distribution")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="trend" className="space-y-4">
           <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Revenue Trend Over Time</h3>
+            <h3 className="text-lg font-semibold mb-4">{uiText("Revenue Trend Over Time")}</h3>
             <RevenueTrendChart data={dailyData} selectedZone={selectedZone} />
           </Card>
         </TabsContent>
 
         <TabsContent value="comparison" className="space-y-4">
           <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Zone Revenue Comparison</h3>
+            <h3 className="text-lg font-semibold mb-4">{uiText("Zone Revenue Comparison")}</h3>
             <ZoneComparisonChart data={zoneData} />
           </Card>
         </TabsContent>
 
         <TabsContent value="distribution" className="space-y-4">
           <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Revenue Distribution by Zone</h3>
+            <h3 className="text-lg font-semibold mb-4">{uiText("Revenue Distribution by Zone")}</h3>
             <RevenueDistributionChart data={zoneData} />
           </Card>
         </TabsContent>

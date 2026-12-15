@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +65,7 @@ interface MonthRow {
 }
 
 export function ZoneMonthlySalesChart() {
+  const { t: uiText } = useTranslation();
   const [rows, setRows] = useState<MonthRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [chartType, setChartType] = useState<"stacked" | "line">("stacked");
@@ -127,33 +130,27 @@ export function ZoneMonthlySalesChart() {
               <BarChart3 className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <CardTitle>Monthly Sales by Zone</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                All-time revenue per zone, grouped by month (excludes VIP)
-              </p>
+              <CardTitle>{uiText("Monthly Sales by Zone")}</CardTitle>
+              <p className="text-sm text-muted-foreground">{uiText("All-time revenue per zone, grouped by month (excludes VIP)")}</p>
             </div>
           </div>
           <Tabs value={chartType} onValueChange={(v) => setChartType(v as any)}>
             <TabsList>
-              <TabsTrigger value="stacked">Stacked</TabsTrigger>
-              <TabsTrigger value="line">Trend</TabsTrigger>
+              <TabsTrigger value="stacked">{uiText("Stacked")}</TabsTrigger>
+              <TabsTrigger value="line">{uiText("Trend")}</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
       </CardHeader>
       <CardContent>
-        {loading ? (
-          <div className="h-[400px] flex items-center justify-center text-muted-foreground">
-            Loading…
-          </div>
+        {uiText(loading ? (
+          <div className="h-[400px] flex items-center justify-center text-muted-foreground">{uiText("Loading…")}</div>
         ) : formatted.length === 0 ? (
-          <div className="h-[400px] flex items-center justify-center text-muted-foreground">
-            No sales data yet.
-          </div>
+          <div className="h-[400px] flex items-center justify-center text-muted-foreground">{uiText("No sales data yet.")}</div>
         ) : (
           <div className="w-full h-[420px]">
             <ResponsiveContainer width="100%" height="100%">
-              {chartType === "stacked" ? (
+              {uiText(chartType === "stacked" ? (
                 <BarChart data={formatted} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis dataKey="label" className="text-xs" />
@@ -170,9 +167,9 @@ export function ZoneMonthlySalesChart() {
                     ]}
                   />
                   <Legend formatter={(v) => ZONE_LABELS[v] || v} />
-                  {activeZones.map((z) => (
+                  {uiText(activeZones.map((z) => (
                     <Bar key={z} dataKey={z} stackId="a" fill={ZONE_COLORS[z]} />
-                  ))}
+                  )))}
                 </BarChart>
               ) : (
                 <LineChart data={formatted} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -191,7 +188,7 @@ export function ZoneMonthlySalesChart() {
                     ]}
                   />
                   <Legend formatter={(v) => ZONE_LABELS[v] || v} />
-                  {activeZones.map((z) => (
+                  {uiText(activeZones.map((z) => (
                     <Line
                       key={z}
                       type="monotone"
@@ -200,12 +197,12 @@ export function ZoneMonthlySalesChart() {
                       strokeWidth={2}
                       dot={false}
                     />
-                  ))}
+                  )))}
                 </LineChart>
-              )}
+              ))}
             </ResponsiveContainer>
           </div>
-        )}
+        ))}
       </CardContent>
     </Card>
   );

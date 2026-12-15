@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { AlertTriangle, Play, Loader2 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +23,7 @@ interface EmergencyBannerProps {
 }
 
 export function EmergencyBanner({ onStatusChange }: EmergencyBannerProps) {
+  const { t: uiText } = useTranslation();
   const [emergencyActive, setEmergencyActive] = useState(false);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
@@ -54,13 +57,13 @@ export function EmergencyBanner({ onStatusChange }: EmergencyBannerProps) {
       const { data, error } = await supabase.functions.invoke("emergency-freeze");
       if (error) throw error;
       if (!data.success) throw new Error(data.error || "Failed to activate");
-      toast.success(`Emergency freeze activated! ${data.frozen} memberships frozen.`);
+      toast.success(uiText(`Emergency freeze activated! ${data.frozen} memberships frozen.`));
       setEmergencyActive(true);
       setStartDate("2026-03-31");
       setReason("Conflict in UAE");
       onStatusChange?.();
     } catch (err: any) {
-      toast.error(err.message || "Failed to activate emergency freeze");
+      toast.error(uiText(err.message || "Failed to activate emergency freeze"));
     } finally {
       setActivating(false);
     }
@@ -72,11 +75,11 @@ export function EmergencyBanner({ onStatusChange }: EmergencyBannerProps) {
       const { data, error } = await supabase.functions.invoke("emergency-resume");
       if (error) throw error;
       if (!data.success) throw new Error(data.error || "Failed to resume");
-      toast.success(`All memberships resumed! ${data.resumed} members' expiry dates extended.`);
+      toast.success(uiText(`All memberships resumed! ${data.resumed} members' expiry dates extended.`));
       setEmergencyActive(false);
       onStatusChange?.();
     } catch (err: any) {
-      toast.error(err.message || "Failed to resume memberships");
+      toast.error(uiText(err.message || "Failed to resume memberships"));
     } finally {
       setResuming(false);
     }
@@ -94,31 +97,21 @@ export function EmergencyBanner({ onStatusChange }: EmergencyBannerProps) {
         <CardContent className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <AlertTriangle className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">
-              Emergency freeze is not active.
-            </span>
+            <span className="text-sm text-muted-foreground">{uiText("Emergency freeze is not active.")}</span>
           </div>
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" disabled={activating}>
-                {activating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                Activate Emergency Freeze
-              </Button>
+                {uiText(activating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null)}{uiText("Activate Emergency Freeze")}</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>⚠️ Activate Emergency Freeze?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will freeze ALL active memberships starting from 2026-03-31. 
-                  No member will lose any paid time — when you resume, all expiry dates 
-                  will be extended by the number of days frozen. This action is logged in the audit trail.
-                </AlertDialogDescription>
+                <AlertDialogTitle>{uiText("⚠️ Activate Emergency Freeze?")}</AlertDialogTitle>
+                <AlertDialogDescription>{uiText("This will freeze ALL active memberships starting from 2026-03-31. No member will lose any paid time — when you resume, all expiry dates will be extended by the number of days frozen. This action is logged in the audit trail.")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={activateEmergencyFreeze} className="bg-destructive text-destructive-foreground">
-                  Yes, Freeze All Memberships
-                </AlertDialogAction>
+                <AlertDialogCancel>{uiText("Cancel")}</AlertDialogCancel>
+                <AlertDialogAction onClick={activateEmergencyFreeze} className="bg-destructive text-destructive-foreground">{uiText("Yes, Freeze All Memberships")}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
@@ -136,16 +129,10 @@ export function EmergencyBanner({ onStatusChange }: EmergencyBannerProps) {
               <AlertTriangle className="h-6 w-6 text-destructive" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-destructive">
-                ⚠️ EMERGENCY CLOSURE ACTIVE
-              </h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                All memberships frozen since <strong>{startDate}</strong> ({daysFrozen} days).
-                {reason && <> Reason: {reason}.</>}
+              <h2 className="text-lg font-bold text-destructive">{uiText("⚠️ EMERGENCY CLOSURE ACTIVE")}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{uiText("All memberships frozen since ")}<strong>{uiText(startDate)}</strong>{uiText(" (")}{uiText(daysFrozen)}{uiText(" days).")}{uiText(reason && <>{uiText(" Reason: ")}{uiText(reason)}{uiText(".")}</>)}
               </p>
-              <p className="text-xs text-muted-foreground mt-1">
-                When you resume, all expiry dates will be extended by {daysFrozen} days automatically.
-              </p>
+              <p className="text-xs text-muted-foreground mt-1">{uiText("When you resume, all expiry dates will be extended by ")}{uiText(daysFrozen)}{uiText(" days automatically.")}</p>
             </div>
           </div>
 
@@ -157,23 +144,16 @@ export function EmergencyBanner({ onStatusChange }: EmergencyBannerProps) {
                 className="bg-accent text-accent-foreground hover:bg-accent/90 shrink-0"
                 disabled={resuming}
               >
-                {resuming ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />}
-                Resume All Memberships
-              </Button>
+                {uiText(resuming ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Play className="h-4 w-4 mr-2" />)}{uiText("Resume All Memberships")}</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Resume All Memberships?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will unfreeze all emergency-frozen memberships and extend each member's 
-                  expiry date by <strong>{daysFrozen} days</strong>. This action is permanent and logged.
-                </AlertDialogDescription>
+                <AlertDialogTitle>{uiText("Resume All Memberships?")}</AlertDialogTitle>
+                <AlertDialogDescription>{uiText("This will unfreeze all emergency-frozen memberships and extend each member's expiry date by ")}<strong>{uiText(daysFrozen)}{uiText(" days")}</strong>{uiText(". This action is permanent and logged.")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={resumeAllMemberships}>
-                  Yes, Resume All
-                </AlertDialogAction>
+                <AlertDialogCancel>{uiText("Cancel")}</AlertDialogCancel>
+                <AlertDialogAction onClick={resumeAllMemberships}>{uiText("Yes, Resume All")}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

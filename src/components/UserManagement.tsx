@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { getGenericError } from "@/lib/errorUtils";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +23,7 @@ interface UserRole {
 }
 
 export function UserManagement() {
+  const { t: uiText } = useTranslation();
   const [users, setUsers] = useState<UserRole[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -41,7 +44,7 @@ export function UserManagement() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      toast.error("Error fetching users");
+      toast.error(uiText("Error fetching users"));
       return;
     }
 
@@ -87,12 +90,12 @@ export function UserManagement() {
 
       if (roleError) throw roleError;
 
-      toast.success(`${formData.role} user created successfully!`);
+      toast.success(uiText(`${formData.role} user created successfully!`));
       setDialogOpen(false);
       setFormData({ email: "", password: "", role: "" });
       fetchUsers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error creating user"));
+      toast.error(uiText(getGenericError(error, "Error creating user")));
     } finally {
       setLoading(false);
     }
@@ -106,10 +109,10 @@ export function UserManagement() {
 
       if (error) throw error;
 
-      toast.success("User deleted successfully");
+      toast.success(uiText("User deleted successfully"));
       fetchUsers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error deleting user"));
+      toast.error(uiText(getGenericError(error, "Error deleting user")));
     }
   };
 
@@ -132,22 +135,20 @@ export function UserManagement() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
-            <CardTitle>User Management</CardTitle>
+            <CardTitle>{uiText("User Management")}</CardTitle>
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Add User
-              </Button>
+                <Plus className="h-4 w-4 mr-2" />{uiText("Add User")}</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Add New User</DialogTitle>
+                <DialogTitle>{uiText("Add New User")}</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleAddUser} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email">{uiText("Email *")}</Label>
                   <Input
                     id="email"
                     type="email"
@@ -157,7 +158,7 @@ export function UserManagement() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">Password *</Label>
+                  <Label htmlFor="password">{uiText("Password *")}</Label>
                   <Input
                     id="password"
                     type="password"
@@ -166,26 +167,26 @@ export function UserManagement() {
                     required
                     minLength={8}
                   />
-                  <p className="text-xs text-muted-foreground">Minimum 8 characters</p>
+                  <p className="text-xs text-muted-foreground">{uiText("Minimum 8 characters")}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="role">Role *</Label>
+                  <Label htmlFor="role">{uiText("Role *")}</Label>
                   <Select
                     value={formData.role}
                     onValueChange={(value) => setFormData({ ...formData, role: value })}
                     required
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select role" />
+                      <SelectValue placeholder={uiText("Select role")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="receptionist">Receptionist</SelectItem>
-                      <SelectItem value="accounts">Accounts</SelectItem>
+                      <SelectItem value="receptionist">{uiText("Receptionist")}</SelectItem>
+                      <SelectItem value="accounts">{uiText("Accounts")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Creating..." : "Create User"}
+                  {uiText(loading ? "Creating..." : "Create User")}
                 </Button>
               </form>
             </DialogContent>
@@ -196,18 +197,16 @@ export function UserManagement() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Email</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Created</TableHead>
-              <TableHead>Actions</TableHead>
+              <TableHead>{uiText("Email")}</TableHead>
+              <TableHead>{uiText("Role")}</TableHead>
+              <TableHead>{uiText("Created")}</TableHead>
+              <TableHead>{uiText("Actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground">
-                  No users found
-                </TableCell>
+                <TableCell colSpan={4} className="text-center text-muted-foreground">{uiText("No users found")}</TableCell>
               </TableRow>
             ) : (
               users.map((user) => (
@@ -215,12 +214,12 @@ export function UserManagement() {
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                     <Badge variant={getRoleBadgeVariant(user.role)}>
-                      {user.role}
+                      {uiText(user.role)}
                     </Badge>
                   </TableCell>
-                  <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
+                  <TableCell>{uiText(new Date(user.created_at).toLocaleDateString())}</TableCell>
                   <TableCell>
-                    {user.role !== "admin" && (
+                    {uiText(user.role !== "admin" && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -228,7 +227,7 @@ export function UserManagement() {
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
-                    )}
+                    ))}
                   </TableCell>
                 </TableRow>
               ))

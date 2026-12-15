@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -18,6 +20,7 @@ interface BookSessionDialogProps {
 }
 
 export function BookSessionDialog({ sessionId, sessionTitle, maxCapacity, currentBookings, open, onOpenChange, onBooked }: BookSessionDialogProps) {
+  const { t: uiText } = useTranslation();
   const [search, setSearch] = useState("");
   const [members, setMembers] = useState<{ id: string; full_name: string; member_id: string }[]>([]);
   const [loading, setLoading] = useState(false);
@@ -40,7 +43,7 @@ export function BookSessionDialog({ sessionId, sessionTitle, maxCapacity, curren
 
   const bookMember = async (memberId: string) => {
     if (currentBookings >= maxCapacity) {
-      toast.error("Session is full!");
+      toast.error(uiText("Session is full!"));
       return;
     }
     setLoading(true);
@@ -51,10 +54,10 @@ export function BookSessionDialog({ sessionId, sessionTitle, maxCapacity, curren
     });
     setLoading(false);
     if (error) {
-      if (error.code === "23505") toast.error("Member already booked");
-      else toast.error("Failed to book member");
+      if (error.code === "23505") toast.error(uiText("Member already booked"));
+      else toast.error(uiText("Failed to book member"));
     } else {
-      toast.success("Member booked!");
+      toast.success(uiText("Member booked!"));
       onBooked();
       onOpenChange(false);
       setSearch("");
@@ -65,15 +68,15 @@ export function BookSessionDialog({ sessionId, sessionTitle, maxCapacity, curren
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Book Member — {sessionTitle}</DialogTitle>
+          <DialogTitle>{uiText("Book Member — ")}{uiText(sessionTitle)}</DialogTitle>
         </DialogHeader>
         <div className="flex items-center gap-2 mb-2">
-          <Badge variant="outline">{currentBookings}/{maxCapacity} booked</Badge>
+          <Badge variant="outline">{uiText(currentBookings)}{uiText("/")}{uiText(maxCapacity)}{uiText(" booked")}</Badge>
         </div>
         <div className="space-y-3">
           <div className="space-y-2">
-            <Label>Search Member</Label>
-            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Name, ID, or phone..." />
+            <Label>{uiText("Search Member")}</Label>
+            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={uiText("Name, ID, or phone...")} />
           </div>
           <div className="max-h-60 overflow-y-auto space-y-1">
             {members.map(m => (
@@ -87,9 +90,9 @@ export function BookSessionDialog({ sessionId, sessionTitle, maxCapacity, curren
                 <span className="text-muted-foreground text-xs">{m.member_id}</span>
               </button>
             ))}
-            {search.length >= 2 && members.length === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-4">No members found</p>
-            )}
+            {uiText(search.length >= 2 && members.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">{uiText("No members found")}</p>
+            ))}
           </div>
         </div>
       </DialogContent>

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +40,7 @@ const typeLabels: Record<string, string> = {
 };
 
 export default function Schedule() {
+  const { t: uiText } = useTranslation();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 0 }));
   const [bookingSession, setBookingSession] = useState<Session | null>(null);
@@ -84,8 +87,8 @@ export default function Schedule() {
 
   const deleteSession = async (id: string) => {
     const { error } = await supabase.from("sessions").delete().eq("id", id);
-    if (error) toast.error("Failed to delete");
-    else { toast.success("Session deleted"); fetchSessions(); }
+    if (error) toast.error(uiText("Failed to delete"));
+    else { toast.success(uiText("Session deleted")); fetchSessions(); }
   };
 
   return (
@@ -93,9 +96,8 @@ export default function Schedule() {
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <CalendarDays className="h-6 w-6 text-primary" /> Session Schedule
-          </h1>
-          <p className="text-muted-foreground text-sm">Manage PT sessions, classes, and court bookings</p>
+            <CalendarDays className="h-6 w-6 text-primary" />{uiText(" Session Schedule")}</h1>
+          <p className="text-muted-foreground text-sm">{uiText("Manage PT sessions, classes, and court bookings")}</p>
         </div>
         <CreateSessionDialog onCreated={fetchSessions} />
       </div>
@@ -106,19 +108,17 @@ export default function Schedule() {
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <span className="font-medium text-sm">
-          {format(weekDays[0], "MMM d")} — {format(weekDays[6], "MMM d, yyyy")}
+          {uiText(format(weekDays[0], "MMM d"))}{uiText(" — ")}{uiText(format(weekDays[6], "MMM d, yyyy"))}
         </span>
         <Button variant="outline" size="icon" onClick={() => setWeekStart(s => addWeeks(s, 1))}>
           <ChevronRight className="h-4 w-4" />
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 0 }))}>
-          Today
-        </Button>
+        <Button variant="ghost" size="sm" onClick={() => setWeekStart(startOfWeek(new Date(), { weekStartsOn: 0 }))}>{uiText("Today")}</Button>
       </div>
 
       {/* Weekly calendar grid */}
       <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
-        {weekDays.map(day => {
+        {uiText(weekDays.map(day => {
           const daySessions = sessions.filter(s => isSameDay(parseISO(s.session_date), day));
           const isToday = isSameDay(day, new Date());
 
@@ -126,38 +126,38 @@ export default function Schedule() {
             <Card key={day.toISOString()} className={`min-h-[200px] ${isToday ? "border-primary border-2" : ""}`}>
               <CardHeader className="p-3 pb-1">
                 <CardTitle className="text-xs font-medium text-muted-foreground">
-                  {format(day, "EEE")}
+                  {uiText(format(day, "EEE"))}
                   <span className={`block text-lg font-bold ${isToday ? "text-primary" : "text-foreground"}`}>
-                    {format(day, "d")}
+                    {uiText(format(day, "d"))}
                   </span>
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-2 space-y-1.5">
-                {daySessions.length === 0 && (
-                  <p className="text-xs text-muted-foreground text-center py-4">No sessions</p>
-                )}
-                {daySessions.map(session => (
+                {uiText(daySessions.length === 0 && (
+                  <p className="text-xs text-muted-foreground text-center py-4">{uiText("No sessions")}</p>
+                ))}
+                {uiText(daySessions.map(session => (
                   <div
                     key={session.id}
                     className="rounded-md border p-2 space-y-1 text-xs hover:shadow-sm transition-shadow"
                   >
                     <div className="flex items-start justify-between gap-1">
-                      <span className="font-semibold leading-tight">{session.title}</span>
+                      <span className="font-semibold leading-tight">{uiText(session.title)}</span>
                       <Badge className={`text-[10px] px-1 ${typeColors[session.session_type] || ""}`}>
-                        {typeLabels[session.session_type] || session.session_type}
+                        {uiText(typeLabels[session.session_type] || session.session_type)}
                       </Badge>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Clock className="h-3 w-3" />
-                      {session.start_time.slice(0, 5)} - {session.end_time.slice(0, 5)}
+                      {uiText(session.start_time.slice(0, 5))}{uiText(" - ")}{uiText(session.end_time.slice(0, 5))}
                     </div>
-                    {session.coaches?.name && (
-                      <p className="text-muted-foreground">🏅 {session.coaches.name}</p>
-                    )}
+                    {uiText(session.coaches?.name && (
+                      <p className="text-muted-foreground">{uiText("🏅 ")}{uiText(session.coaches.name)}</p>
+                    ))}
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1 text-muted-foreground">
                         <Users className="h-3 w-3" />
-                        {session.bookings_count}/{session.max_capacity}
+                        {uiText(session.bookings_count)}{uiText("/")}{uiText(session.max_capacity)}
                       </span>
                       <div className="flex gap-1">
                         <Button
@@ -179,14 +179,14 @@ export default function Schedule() {
                       </div>
                     </div>
                   </div>
-                ))}
+                )))}
               </CardContent>
             </Card>
           );
-        })}
+        }))}
       </div>
 
-      {bookingSession && (
+      {uiText(bookingSession && (
         <BookSessionDialog
           sessionId={bookingSession.id}
           sessionTitle={bookingSession.title}
@@ -196,7 +196,7 @@ export default function Schedule() {
           onOpenChange={(o) => !o && setBookingSession(null)}
           onBooked={fetchSessions}
         />
-      )}
+      ))}
     </div>
   );
 }

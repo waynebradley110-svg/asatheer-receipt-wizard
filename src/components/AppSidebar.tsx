@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { Home, Users, CreditCard, Bell, LogOut, Dumbbell, Receipt, ScanLine, UserCog, CalendarDays } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
@@ -47,6 +49,7 @@ const menuGroups = [
 ];
 
 export function AppSidebar() {
+  const { t: uiText, language } = useTranslation();
   const { state } = useSidebar();
   const navigate = useNavigate();
   const collapsed = state === "collapsed";
@@ -54,44 +57,40 @@ export function AppSidebar() {
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
     if (error) {
-      toast.error("Error signing out");
+      toast.error(uiText("Error signing out"));
     } else {
-      toast.success("Signed out successfully");
+      toast.success(uiText("Signed out successfully"));
       navigate("/auth");
     }
   };
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side={language === "ar" ? "right" : "left"}>
       <SidebarHeader className="border-b border-sidebar-border">
         <div className="flex items-center gap-2 px-2 py-4">
           <div className="bg-gradient-gold text-sidebar-primary-foreground p-2 rounded-lg shadow-gold">
             <Dumbbell className="h-5 w-5" />
           </div>
-          {!collapsed && (
+          {uiText(!collapsed && (
             <div className="flex flex-col leading-tight">
-              <span className="font-display text-base font-semibold text-sidebar-foreground tracking-tight">
-                Asatheer
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60">
-                Sports Academy
-              </span>
+              <span className="font-display text-base font-semibold text-sidebar-foreground tracking-tight">{uiText("Asatheer")}</span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/60">{uiText("Sports Academy")}</span>
             </div>
-          )}
+          ))}
         </div>
       </SidebarHeader>
 
       <SidebarContent>
-        {menuGroups.map((group) => (
+        {uiText(menuGroups.map((group) => (
           <SidebarGroup key={group.label}>
-            {!collapsed && (
+            {uiText(!collapsed && (
               <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/50">
-                {group.label}
+                {uiText(group.label)}
               </SidebarGroupLabel>
-            )}
+            ))}
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => (
+                {uiText(group.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild>
                       <NavLink
@@ -107,15 +106,15 @@ export function AppSidebar() {
                         }
                       >
                         <item.icon className="h-4 w-4 shrink-0" />
-                        {!collapsed && <span>{item.title}</span>}
+                        {uiText(!collapsed && <span>{uiText(item.title)}</span>)}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-                ))}
+                )))}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        ))}
+        )))}
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
@@ -126,7 +125,7 @@ export function AppSidebar() {
             onClick={handleLogout}
           >
             <LogOut className="h-4 w-4" />
-            {!collapsed && <span className="ml-2">Logout</span>}
+            {uiText(!collapsed && <span className="ml-2">{uiText("Logout")}</span>)}
           </Button>
         </div>
       </SidebarFooter>

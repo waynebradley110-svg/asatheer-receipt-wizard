@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +36,7 @@ interface CoachSummary {
 }
 
 const PTReport = () => {
+  const { t: uiText } = useTranslation();
   const [reportType, setReportType] = useState<"daily" | "monthly">("monthly");
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [coachSummaries, setCoachSummaries] = useState<CoachSummary[]>([]);
@@ -169,12 +172,8 @@ const PTReport = () => {
             <UserCheck className="h-8 w-8 text-accent" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              PT Coach Commission Report
-            </h1>
-            <p className="text-muted-foreground text-lg mt-1">
-              Track individual PT sessions and coach commissions
-            </p>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("PT Coach Commission Report")}</h1>
+            <p className="text-muted-foreground text-lg mt-1">{uiText("Track individual PT sessions and coach commissions")}</p>
           </div>
         </div>
       </div>
@@ -185,21 +184,17 @@ const PTReport = () => {
             <Button
               variant={reportType === "daily" ? "default" : "outline"}
               onClick={() => setReportType("daily")}
-            >
-              Daily Report
-            </Button>
+            >{uiText("Daily Report")}</Button>
             <Button
               variant={reportType === "monthly" ? "default" : "outline"}
               onClick={() => setReportType("monthly")}
-            >
-              Monthly Report
-            </Button>
+            >{uiText("Monthly Report")}</Button>
           </div>
 
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className={cn("justify-start text-left font-normal")}>
-                {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
+                {uiText(selectedDate ? format(selectedDate, "PPP") : "Pick a date")}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
@@ -213,51 +208,48 @@ const PTReport = () => {
           </Popover>
 
           <Button onClick={handlePrint} className="ml-auto">
-            <Printer className="mr-2 h-4 w-4" />
-            Print Report
-          </Button>
+            <Printer className="mr-2 h-4 w-4" />{uiText("Print Report")}</Button>
         </div>
 
         {/* Summary Cards */}
         <div className="grid gap-4 md:grid-cols-3">
           <Card className="border-l-4 border-l-primary/30 stat-card-hover">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total PT Revenue</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText("Total PT Revenue")}</CardTitle>
               <div className="p-2 rounded-lg bg-primary/10">
                 <DollarSign className="h-5 w-5 text-primary" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold text-primary stat-number">
-                AED {stats.totalRevenue.toFixed(2)}
+              <div className="text-3xl font-bold text-primary stat-number">{uiText("AED ")}{uiText(stats.totalRevenue.toFixed(2))}
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-l-4 border-l-accent/30 stat-card-hover">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Number of Coaches</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText("Number of Coaches")}</CardTitle>
               <div className="p-2 rounded-lg bg-accent/10">
                 <Users className="h-5 w-5 text-accent" />
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-accent stat-number">
-                {stats.totalCoaches}
+                {uiText(stats.totalCoaches)}
               </div>
             </CardContent>
           </Card>
 
           <Card className="border-l-4 border-l-[hsl(var(--wellness))]/30 stat-card-hover">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Sessions</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText("Total Sessions")}</CardTitle>
               <div className="p-2 rounded-lg bg-[hsl(var(--wellness))]/10">
                 <Activity className="h-5 w-5 text-[hsl(var(--wellness))]" />
               </div>
             </CardHeader>
             <CardContent>
               <div className="text-3xl font-bold text-[hsl(var(--wellness))] stat-number">
-                {stats.totalSessions}
+                {uiText(stats.totalSessions)}
               </div>
             </CardContent>
           </Card>
@@ -265,15 +257,15 @@ const PTReport = () => {
 
 
       {/* Individual Coach Performance Cards */}
-      {coachSummaries.filter(coach => coach.coachName !== "Unassigned").length > 0 && (
+      {uiText(coachSummaries.filter(coach => coach.coachName !== "Unassigned").length > 0 && (
         <div className="no-print">
           <div className="flex items-center gap-2 mb-4">
             <Users className="h-5 w-5 text-accent" />
-            <h2 className="text-xl font-semibold">Coach Performance Overview</h2>
+            <h2 className="text-xl font-semibold">{uiText("Coach Performance Overview")}</h2>
           </div>
           
           <div className="grid gap-6 md:grid-cols-3">
-            {coachSummaries
+            {uiText(coachSummaries
               .filter(coach => coach.coachName !== "Unassigned")
               .map((coach, index) => {
                 const coachColors = [
@@ -299,12 +291,9 @@ const PTReport = () => {
                     
                     <CardHeader className="flex flex-row items-center justify-between pb-3">
                       <div>
-                        <CardTitle className="text-lg font-semibold">
-                          🏋️ Coach {coach.coachName}
+                        <CardTitle className="text-lg font-semibold">{uiText("🏋️ Coach ")}{uiText(coach.coachName)}
                         </CardTitle>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Personal Trainer
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">{uiText("Personal Trainer")}</p>
                       </div>
                       <div className={cn("p-3 rounded-full", style.icon)}>
                         <UserCheck className={cn("h-6 w-6", `text-${style.color}`)} />
@@ -313,56 +302,54 @@ const PTReport = () => {
                     
                     <CardContent>
                       <div className="mb-4">
-                        <p className="text-sm text-muted-foreground mb-1">Total Revenue</p>
+                        <p className="text-sm text-muted-foreground mb-1">{uiText("Total Revenue")}</p>
                         <div className={cn(
                           "stat-number text-3xl font-bold",
                           `text-${style.color}`
-                        )}>
-                          AED {coach.totalAmount.toFixed(2)}
+                        )}>{uiText("AED ")}{uiText(coach.totalAmount.toFixed(2))}
                         </div>
                       </div>
                       
                       <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-border/50">
                         <div className="flex items-center gap-2">
                           <Activity className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm font-medium">Sessions</span>
+                          <span className="text-sm font-medium">{uiText("Sessions")}</span>
                         </div>
-                        <span className="text-lg font-bold">{coach.sessionCount}</span>
+                        <span className="text-lg font-bold">{uiText(coach.sessionCount)}</span>
                       </div>
                       
                       <div className="mt-3 flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">Avg per session:</span>
-                        <span className="font-semibold">
-                          AED {(coach.totalAmount / coach.sessionCount).toFixed(2)}
+                        <span className="text-muted-foreground">{uiText("Avg per session:")}</span>
+                        <span className="font-semibold">{uiText("AED ")}{uiText((coach.totalAmount / coach.sessionCount).toFixed(2))}
                         </span>
                       </div>
                       
                       <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                         <Users className="h-3 w-3" />
-                        <span>{coach.sessions.length} {coach.sessions.length === 1 ? 'client' : 'clients'}</span>
+                        <span>{uiText(coach.sessions.length)} {uiText(coach.sessions.length === 1 ? 'client' : 'clients')}</span>
                       </div>
                     </CardContent>
                   </Card>
                 );
-              })}
+              }))}
           </div>
         </div>
-      )}
+      ))}
 
       {/* Separator */}
-      {coachSummaries.filter(coach => coach.coachName !== "Unassigned").length > 0 && (
+      {uiText(coachSummaries.filter(coach => coach.coachName !== "Unassigned").length > 0 && (
         <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-      )}
+      ))}
 
         {/* Coach Breakdown Table */}
-        {coachSummaries.length > 0 ? (
+        {uiText(coachSummaries.length > 0 ? (
           <Card>
             <CardHeader>
-              <CardTitle>Coach Breakdown</CardTitle>
+              <CardTitle>{uiText("Coach Breakdown")}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
-                {coachSummaries.map((coach) => (
+                {uiText(coachSummaries.map((coach) => (
                   <div key={coach.coachName} className="border rounded-lg p-4">
                     <div className={cn(
                       "flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-6 rounded-lg border-l-4 -m-4 mb-4",
@@ -384,21 +371,20 @@ const PTReport = () => {
                         </div>
                         <div>
                           <h3 className="text-xl font-semibold">
-                            {coach.coachName === "Unassigned" ? "⚠️ Unassigned Sessions" : `🏋️ Coach ${coach.coachName}`}
+                            {uiText(coach.coachName === "Unassigned" ? "⚠️ Unassigned Sessions" : `🏋️ Coach ${coach.coachName}`)}
                           </h3>
                           <p className="text-sm text-muted-foreground">
-                            {coach.sessionCount} {coach.sessionCount === 1 ? 'session' : 'sessions'} • {coach.sessions.length} {coach.sessions.length === 1 ? 'client' : 'clients'}
+                            {uiText(coach.sessionCount)} {uiText(coach.sessionCount === 1 ? 'session' : 'sessions')}{uiText(" • ")}{uiText(coach.sessions.length)} {uiText(coach.sessions.length === 1 ? 'client' : 'clients')}
                           </p>
                         </div>
                       </div>
                       
                       <div className="text-right">
-                        <p className="text-sm text-muted-foreground">Total Earnings</p>
+                        <p className="text-sm text-muted-foreground">{uiText("Total Earnings")}</p>
                         <p className={cn(
                           "text-3xl font-bold",
                           coach.coachName === "Unassigned" ? "text-muted-foreground" : "text-accent"
-                        )}>
-                          AED {coach.totalAmount.toFixed(2)}
+                        )}>{uiText("AED ")}{uiText(coach.totalAmount.toFixed(2))}
                         </p>
                       </div>
                     </div>
@@ -406,62 +392,56 @@ const PTReport = () => {
                       <table className="w-full text-sm">
                         <thead className="border-b">
                           <tr>
-                            <th className="text-left p-2">Member</th>
-                            <th className="text-left p-2">Plan</th>
-                            <th className="text-right p-2">Amount</th>
-                            <th className="text-left p-2">Date</th>
-                            <th className="text-left p-2">Notes</th>
+                            <th className="text-left p-2">{uiText("Member")}</th>
+                            <th className="text-left p-2">{uiText("Plan")}</th>
+                            <th className="text-right p-2">{uiText("Amount")}</th>
+                            <th className="text-left p-2">{uiText("Date")}</th>
+                            <th className="text-left p-2">{uiText("Notes")}</th>
                           </tr>
                         </thead>
                         <tbody>
-                          {coach.sessions.map((session) => (
+                          {uiText(coach.sessions.map((session) => (
                             <tr key={session.id} className="border-b">
-                              <td className="p-2">{session.member_name}</td>
-                              <td className="p-2">{session.subscription_plan.replace(/_/g, ' ')}</td>
+                              <td className="p-2">{uiText(session.member_name)}</td>
+                              <td className="p-2">{uiText(session.subscription_plan.replace(/_/g, ' '))}</td>
                               <td className="p-2 text-right font-medium">
-                                {session.amount.toFixed(2)}
+                                {uiText(session.amount.toFixed(2))}
                               </td>
                               <td className="p-2">
-                                {format(new Date(session.created_at), "MMM dd, yyyy")}
+                                {uiText(format(new Date(session.created_at), "MMM dd, yyyy"))}
                               </td>
                               <td className="p-2 text-xs">
-                                {[session.member_notes, session.service_notes]
+                                {uiText([session.member_notes, session.service_notes]
                                   .filter(Boolean)
-                                  .join(' | ') || '-'}
+                                  .join(' | ') || '-')}
                               </td>
                             </tr>
-                          ))}
+                          )))}
                         </tbody>
                       </table>
                     </div>
                   </div>
-                ))}
+                )))}
               </div>
             </CardContent>
           </Card>
         ) : (
           <Card>
-            <CardContent className="py-8 text-center text-muted-foreground">
-              No PT sessions found for the selected date range
-            </CardContent>
+            <CardContent className="py-8 text-center text-muted-foreground">{uiText("No PT sessions found for the selected date range")}</CardContent>
           </Card>
-        )}
+        ))}
       </div>
 
       {/* Print Preview Portal */}
-      {showPrintPreview && createPortal(
+      {uiText(showPrintPreview && createPortal(
         <div className="fixed inset-0 z-[99999] bg-white overflow-auto print-root">
           <div className="no-print sticky top-0 bg-white border-b p-4 flex justify-between items-center shadow-sm z-10">
-            <span className="font-semibold text-lg text-foreground">PT Coach Commission Report Preview</span>
+            <span className="font-semibold text-lg text-foreground">{uiText("PT Coach Commission Report Preview")}</span>
             <div className="flex gap-2">
               <Button onClick={() => window.print()} className="bg-accent hover:bg-accent/90">
-                <Printer className="h-4 w-4 mr-2" />
-                Print Now
-              </Button>
+                <Printer className="h-4 w-4 mr-2" />{uiText("Print Now")}</Button>
               <Button variant="outline" onClick={() => setShowPrintPreview(false)}>
-                <X className="h-4 w-4 mr-2" />
-                Close
-              </Button>
+                <X className="h-4 w-4 mr-2" />{uiText("Close")}</Button>
             </div>
           </div>
           <PrintablePTReport
@@ -475,7 +455,7 @@ const PTReport = () => {
           />
         </div>,
         document.body
-      )}
+      ))}
     </div>
   );
 };

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { getGenericError } from "@/lib/errorUtils";
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,7 @@ interface PaymentEntry {
 }
 
 const Members = () => {
+  const { t: uiText } = useTranslation();
   const [members, setMembers] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -93,7 +96,7 @@ const Members = () => {
       .order("created_at", { ascending: false });
 
     if (error) {
-      toast.error("Error fetching members");
+      toast.error(uiText("Error fetching members"));
     } else {
       setMembers(data || []);
     }
@@ -140,7 +143,7 @@ const Members = () => {
       // Validate payments
       const validPayments = paymentEntries.filter(p => p.payment_method && p.amount);
       if (validPayments.length === 0) {
-        toast.error("Please add at least one payment");
+        toast.error(uiText("Please add at least one payment"));
         setLoading(false);
         return;
       }
@@ -158,7 +161,7 @@ const Members = () => {
 
       if (existingMember) {
         // Member exists - add new service only
-        toast.info(`Member ${existingMember.full_name} already exists. Adding new service...`);
+        toast.info(uiText(`Member ${existingMember.full_name} already exists. Adding new service...`));
         memberId = existingMember.member_id;
         memberDbId = existingMember.id;
         barcode = null; // Use existing barcode
@@ -239,7 +242,7 @@ const Members = () => {
       const message = existingMember 
         ? `Service added for existing member! Total paid: ${totalPaid} AED`
         : `Member registered! Total paid: ${totalPaid} AED`;
-      toast.success(message);
+      toast.success(uiText(message));
       
       // Fetch the newly created/updated member with services to display card
       const { data: memberWithServices } = await supabase
@@ -265,7 +268,7 @@ const Members = () => {
       
       fetchMembers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error registering member"));
+      toast.error(uiText(getGenericError(error, "Error registering member")));
     } finally {
       setLoading(false);
     }
@@ -347,14 +350,14 @@ const Members = () => {
         description: `Event registration: ${eventFormData.event_name} - ${eventFormData.participant_name} - AED ${eventFormData.amount}`
       });
 
-      toast.success(`${eventFormData.event_name} registration successful!`);
+      toast.success(uiText(`${eventFormData.event_name} registration successful!`));
       setDialogOpen(false);
       resetEventForm();
       setRegistrationType('membership');
       
     } catch (error: any) {
       console.error("Event registration error:", error);
-      toast.error(getGenericError(error, "Failed to register for event"));
+      toast.error(uiText(getGenericError(error, "Failed to register for event")));
     } finally {
       setLoading(false);
     }
@@ -694,13 +697,13 @@ const Members = () => {
 
       if (error) throw error;
 
-      toast.success("Member updated successfully");
+      toast.success(uiText("Member updated successfully"));
       setEditDialogOpen(false);
       setEditingMember(null);
       resetForm();
       fetchMembers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error updating member"));
+      toast.error(uiText(getGenericError(error, "Error updating member")));
     } finally {
       setLoading(false);
     }
@@ -731,20 +734,20 @@ const Members = () => {
 
     // Validate before any DB call
     if (!renewingMember) {
-      toast.error("No member selected for renewal");
+      toast.error(uiText("No member selected for renewal"));
       return;
     }
     if (!formData.zone || !formData.subscription_plan) {
-      toast.error("Please select a zone and subscription plan before renewing");
+      toast.error(uiText("Please select a zone and subscription plan before renewing"));
       return;
     }
     if (formData.zone === 'pt' && !formData.coach_name) {
-      toast.error("Please select a coach for Personal Training");
+      toast.error(uiText("Please select a coach for Personal Training"));
       return;
     }
     const validPayments = paymentEntries.filter(p => p.payment_method && p.amount && parseFloat(p.amount) > 0);
     if (validPayments.length === 0) {
-      toast.error("Please add at least one payment");
+      toast.error(uiText("Please add at least one payment"));
       return;
     }
 
@@ -815,13 +818,13 @@ const Members = () => {
 
       if (paymentError) throw paymentError;
 
-      toast.success(`Membership renewed! Total paid: ${totalPaid} AED`);
+      toast.success(uiText(`Membership renewed! Total paid: ${totalPaid} AED`));
       setRenewDialogOpen(false);
       setRenewingMember(null);
       resetForm();
       fetchMembers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error renewing membership"));
+      toast.error(uiText(getGenericError(error, "Error renewing membership")));
     } finally {
       setLoading(false);
     }
@@ -836,12 +839,12 @@ const Members = () => {
       
       if (error) throw error;
       
-      toast.success("Member deleted successfully");
+      toast.success(uiText("Member deleted successfully"));
       fetchMembers();
       setDeletingMember(null);
     } catch (error) {
       console.error('Error deleting member:', error);
-      toast.error("Failed to delete member");
+      toast.error(uiText("Failed to delete member"));
     }
   };
 
@@ -865,16 +868,16 @@ const Members = () => {
 
     // Validate before any DB call
     if (!formData.zone || !formData.subscription_plan) {
-      toast.error("Please select a zone and subscription plan");
+      toast.error(uiText("Please select a zone and subscription plan"));
       return;
     }
     if (formData.zone === 'pt' && !formData.coach_name) {
-      toast.error("Please select a coach for Personal Training");
+      toast.error(uiText("Please select a coach for Personal Training"));
       return;
     }
     const validPayments = paymentEntries.filter(p => p.payment_method && p.amount && parseFloat(p.amount) > 0);
     if (validPayments.length === 0) {
-      toast.error("Please add at least one payment");
+      toast.error(uiText("Please add at least one payment"));
       return;
     }
 
@@ -929,13 +932,13 @@ const Members = () => {
 
       if (paymentError) throw paymentError;
 
-      toast.success(`New service added for ${addingServiceMember.full_name}! Total: ${totalPaid} AED`);
+      toast.success(uiText(`New service added for ${addingServiceMember.full_name}! Total: ${totalPaid} AED`));
       setAddServiceDialogOpen(false);
       setAddingServiceMember(null);
       resetForm();
       fetchMembers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error adding service"));
+      toast.error(uiText(getGenericError(error, "Error adding service")));
     } finally {
       setLoading(false);
     }
@@ -951,32 +954,26 @@ const Members = () => {
               <Users className="h-8 w-8 text-accent" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                Manage Academy Members
-              </h1>
-              <p className="text-muted-foreground text-lg mt-1">
-                Complete member management and registration system
-              </p>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("Manage Academy Members")}</h1>
+              <p className="text-muted-foreground text-lg mt-1">{uiText("Complete member management and registration system")}</p>
             </div>
           </div>
           
           <div className="flex items-center gap-3">
             <div className="text-right hidden md:block">
-              <p className="text-sm text-muted-foreground">Total Active</p>
+              <p className="text-sm text-muted-foreground">{uiText("Total Active")}</p>
               <p className="text-2xl font-bold text-accent">
-                {stats.active}
+                {uiText(stats.active)}
               </p>
             </div>
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
                 <Button size="lg" className="bg-accent hover:bg-accent/90">
-                  <Plus className="h-5 w-5 mr-2" />
-                  Register Member
-                </Button>
+                  <Plus className="h-5 w-5 mr-2" />{uiText("Register Member")}</Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>New Registration</DialogTitle>
+                  <DialogTitle>{uiText("New Registration")}</DialogTitle>
                 </DialogHeader>
                 
                 {/* Registration Type Toggle */}
@@ -987,50 +984,46 @@ const Members = () => {
                     onClick={() => setRegistrationType('membership')}
                     className="flex-1"
                   >
-                    <UserCheck className="h-4 w-4 mr-2" />
-                    Regular Membership
-                  </Button>
+                    <UserCheck className="h-4 w-4 mr-2" />{uiText("Regular Membership")}</Button>
                   <Button
                     type="button"
                     variant={registrationType === 'event' ? 'default' : 'outline'}
                     onClick={() => setRegistrationType('event')}
                     className="flex-1"
                   >
-                    <Calendar className="h-4 w-4 mr-2" />
-                    Custom Event / Other
-                  </Button>
+                    <Calendar className="h-4 w-4 mr-2" />{uiText("Custom Event / Other")}</Button>
                 </div>
 
                 {registrationType === 'event' ? (
                   // EVENT REGISTRATION FORM
                   <form onSubmit={handleEventSubmit} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="event_type">Event Type *</Label>
+                      <Label htmlFor="event_type">{uiText("Event Type *")}</Label>
                       <Select
                         value={eventFormData.event_type}
                         onValueChange={(value) => setEventFormData({ ...eventFormData, event_type: value })}
                         required
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select event type" />
+                          <SelectValue placeholder={uiText("Select event type")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="workshop">🧘 Workshop / Class</SelectItem>
-                          <SelectItem value="camp">⛺ Camp (Multi-day)</SelectItem>
-                          <SelectItem value="tournament">🏆 Tournament</SelectItem>
-                          <SelectItem value="seminar">📚 Seminar / Lecture</SelectItem>
-                          <SelectItem value="day_pass">🎫 Day Pass / Guest</SelectItem>
-                          <SelectItem value="private_session">👤 Private Session</SelectItem>
-                          <SelectItem value="custom">✨ Custom Event</SelectItem>
+                          <SelectItem value="workshop">{uiText("🧘 Workshop / Class")}</SelectItem>
+                          <SelectItem value="camp">{uiText("⛺ Camp (Multi-day)")}</SelectItem>
+                          <SelectItem value="tournament">{uiText("🏆 Tournament")}</SelectItem>
+                          <SelectItem value="seminar">{uiText("📚 Seminar / Lecture")}</SelectItem>
+                          <SelectItem value="day_pass">{uiText("🎫 Day Pass / Guest")}</SelectItem>
+                          <SelectItem value="private_session">{uiText("👤 Private Session")}</SelectItem>
+                          <SelectItem value="custom">{uiText("✨ Custom Event")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="event_name">Event Name *</Label>
+                      <Label htmlFor="event_name">{uiText("Event Name *")}</Label>
                       <Input
                         id="event_name"
-                        placeholder="e.g., Summer Football Camp, Yoga Workshop"
+                        placeholder={uiText("e.g., Summer Football Camp, Yoga Workshop")}
                         value={eventFormData.event_name}
                         onChange={(e) => setEventFormData({ ...eventFormData, event_name: e.target.value })}
                         required
@@ -1039,7 +1032,7 @@ const Members = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="event_date">Event Date *</Label>
+                        <Label htmlFor="event_date">{uiText("Event Date *")}</Label>
                         <Input
                           id="event_date"
                           type="date"
@@ -1049,7 +1042,7 @@ const Members = () => {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="event_time">Event Time</Label>
+                        <Label htmlFor="event_time">{uiText("Event Time")}</Label>
                         <Input
                           id="event_time"
                           type="time"
@@ -1061,55 +1054,55 @@ const Members = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="venue">Venue / Location</Label>
+                        <Label htmlFor="venue">{uiText("Venue / Location")}</Label>
                         <Select
                           value={eventFormData.venue}
                           onValueChange={(value) => setEventFormData({ ...eventFormData, venue: value })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select venue" />
+                            <SelectValue placeholder={uiText("Select venue")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="main_hall">Main Gym Hall</SelectItem>
-                            <SelectItem value="ladies_gym">Ladies Gym Area</SelectItem>
-                            <SelectItem value="football_court">Football Court</SelectItem>
-                            <SelectItem value="swimming_pool">Swimming Pool</SelectItem>
-                            <SelectItem value="basketball_court">Basketball Court</SelectItem>
-                            <SelectItem value="paddle_court">Paddle Court</SelectItem>
-                            <SelectItem value="crossfit_area">CrossFit Area</SelectItem>
-                            <SelectItem value="outdoor">Outdoor Area</SelectItem>
-                            <SelectItem value="conference_room">Conference Room</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
+                            <SelectItem value="main_hall">{uiText("Main Gym Hall")}</SelectItem>
+                            <SelectItem value="ladies_gym">{uiText("Ladies Gym Area")}</SelectItem>
+                            <SelectItem value="football_court">{uiText("Football Court")}</SelectItem>
+                            <SelectItem value="swimming_pool">{uiText("Swimming Pool")}</SelectItem>
+                            <SelectItem value="basketball_court">{uiText("Basketball Court")}</SelectItem>
+                            <SelectItem value="paddle_court">{uiText("Paddle Court")}</SelectItem>
+                            <SelectItem value="crossfit_area">{uiText("CrossFit Area")}</SelectItem>
+                            <SelectItem value="outdoor">{uiText("Outdoor Area")}</SelectItem>
+                            <SelectItem value="conference_room">{uiText("Conference Room")}</SelectItem>
+                            <SelectItem value="other">{uiText("Other")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="age_group">Age Group</Label>
+                        <Label htmlFor="age_group">{uiText("Age Group")}</Label>
                         <Select
                           value={eventFormData.age_group}
                           onValueChange={(value) => setEventFormData({ ...eventFormData, age_group: value })}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select age group" />
+                            <SelectValue placeholder={uiText("Select age group")} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="kids">Kids (5-12)</SelectItem>
-                            <SelectItem value="youth">Youth (13-17)</SelectItem>
-                            <SelectItem value="adults">Adults (18-59)</SelectItem>
-                            <SelectItem value="seniors">Seniors (60+)</SelectItem>
-                            <SelectItem value="all_ages">All Ages</SelectItem>
+                            <SelectItem value="kids">{uiText("Kids (5-12)")}</SelectItem>
+                            <SelectItem value="youth">{uiText("Youth (13-17)")}</SelectItem>
+                            <SelectItem value="adults">{uiText("Adults (18-59)")}</SelectItem>
+                            <SelectItem value="seniors">{uiText("Seniors (60+)")}</SelectItem>
+                            <SelectItem value="all_ages">{uiText("All Ages")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="max_capacity">Max Capacity (Optional)</Label>
+                      <Label htmlFor="max_capacity">{uiText("Max Capacity (Optional)")}</Label>
                       <Input
                         id="max_capacity"
                         type="number"
                         min="1"
-                        placeholder="e.g., 20"
+                        placeholder={uiText("e.g., 20")}
                         value={eventFormData.max_capacity}
                         onChange={(e) => setEventFormData({ ...eventFormData, max_capacity: e.target.value })}
                       />
@@ -1117,12 +1110,10 @@ const Members = () => {
 
                     <div className="border-t pt-4 mt-4">
                       <h4 className="font-semibold mb-3 flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        Participant Information
-                      </h4>
+                        <User className="h-4 w-4" />{uiText("Participant Information")}</h4>
                       
                       <div className="space-y-2">
-                        <Label htmlFor="participant_name">Full Name *</Label>
+                        <Label htmlFor="participant_name">{uiText("Full Name *")}</Label>
                         <Input
                           id="participant_name"
                           value={eventFormData.participant_name}
@@ -1133,7 +1124,7 @@ const Members = () => {
 
                       <div className="grid grid-cols-2 gap-4 mt-3">
                         <div className="space-y-2">
-                          <Label htmlFor="participant_phone">Phone Number *</Label>
+                          <Label htmlFor="participant_phone">{uiText("Phone Number *")}</Label>
                           <Input
                             id="participant_phone"
                             value={eventFormData.participant_phone}
@@ -1142,7 +1133,7 @@ const Members = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="participant_email">Email (Optional)</Label>
+                          <Label htmlFor="participant_email">{uiText("Email (Optional)")}</Label>
                           <Input
                             id="participant_email"
                             type="email"
@@ -1155,13 +1146,11 @@ const Members = () => {
 
                     <div className="border-t pt-4 mt-4">
                       <h4 className="font-semibold mb-3 flex items-center gap-2">
-                        <DollarSign className="h-4 w-4" />
-                        Payment Details
-                      </h4>
+                        <DollarSign className="h-4 w-4" />{uiText("Payment Details")}</h4>
                       
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="event_amount">Amount (AED) *</Label>
+                          <Label htmlFor="event_amount">{uiText("Amount (AED) *")}</Label>
                           <Input
                             id="event_amount"
                             type="number"
@@ -1173,19 +1162,19 @@ const Members = () => {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="event_payment_method">Payment Method *</Label>
+                          <Label htmlFor="event_payment_method">{uiText("Payment Method *")}</Label>
                           <Select
                             value={eventFormData.payment_method}
                             onValueChange={(value) => setEventFormData({ ...eventFormData, payment_method: value })}
                             required
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Select method" />
+                              <SelectValue placeholder={uiText("Select method")} />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="cash">Cash</SelectItem>
-                              <SelectItem value="card">Card</SelectItem>
-                              <SelectItem value="online">Online Transfer</SelectItem>
+                              <SelectItem value="cash">{uiText("Cash")}</SelectItem>
+                              <SelectItem value="card">{uiText("Card")}</SelectItem>
+                              <SelectItem value="online">{uiText("Online Transfer")}</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
@@ -1193,10 +1182,10 @@ const Members = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="event_notes">Additional Notes</Label>
+                      <Label htmlFor="event_notes">{uiText("Additional Notes")}</Label>
                       <Textarea
                         id="event_notes"
-                        placeholder="Special requirements, medical info, etc."
+                        placeholder={uiText("Special requirements, medical info, etc.")}
                         value={eventFormData.notes}
                         onChange={(e) => setEventFormData({ ...eventFormData, notes: e.target.value })}
                         rows={3}
@@ -1204,7 +1193,7 @@ const Members = () => {
                     </div>
 
                     <Button type="submit" className="w-full" disabled={loading}>
-                      {loading ? "Registering..." : "Complete Event Registration"}
+                      {uiText(loading ? "Registering..." : "Complete Event Registration")}
                     </Button>
                   </form>
                 ) : (
@@ -1212,7 +1201,7 @@ const Members = () => {
                   <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="full_name">Full Name *</Label>
+                      <Label htmlFor="full_name">{uiText("Full Name *")}</Label>
                       <Input
                         id="full_name"
                         value={formData.full_name}
@@ -1221,18 +1210,18 @@ const Members = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="gender">Gender *</Label>
+                      <Label htmlFor="gender">{uiText("Gender *")}</Label>
                       <Select
                         value={formData.gender}
                         onValueChange={(value) => setFormData({ ...formData, gender: value })}
                         required
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select gender" />
+                          <SelectValue placeholder={uiText("Select gender")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
+                          <SelectItem value="male">{uiText("Male")}</SelectItem>
+                          <SelectItem value="female">{uiText("Female")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1240,7 +1229,7 @@ const Members = () => {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="phone_number">Phone Number *</Label>
+                      <Label htmlFor="phone_number">{uiText("Phone Number *")}</Label>
                       <Input
                         id="phone_number"
                         value={formData.phone_number}
@@ -1249,7 +1238,7 @@ const Members = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="date_of_birth">Date of Birth</Label>
+                      <Label htmlFor="date_of_birth">{uiText("Date of Birth")}</Label>
                       <Input
                         id="date_of_birth"
                         type="date"
@@ -1260,7 +1249,7 @@ const Members = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="payment_date">Payment Date *</Label>
+                    <Label htmlFor="payment_date">{uiText("Payment Date *")}</Label>
                     <Input
                       id="payment_date"
                       type="date"
@@ -1272,44 +1261,44 @@ const Members = () => {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="zone">Zone *</Label>
+                      <Label htmlFor="zone">{uiText("Zone *")}</Label>
                       <Select
                         value={formData.zone}
                         onValueChange={(value) => setFormData({ ...formData, zone: value })}
                         required
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select zone" />
+                          <SelectValue placeholder={uiText("Select zone")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="gym">🏋️ Gym</SelectItem>
-                          <SelectItem value="ladies_gym">👩 Ladies Gym</SelectItem>
-                          <SelectItem value="pt">💪 PT (Personal Training)</SelectItem>
-                          <SelectItem value="crossfit">🏃 CrossFit</SelectItem>
-                          <SelectItem value="football">⚽ Football Academy</SelectItem>
-                          <SelectItem value="football_court">⚽ Football Court</SelectItem>
-                          <SelectItem value="swimming">🏊 Swimming</SelectItem>
-                          <SelectItem value="paddle_court">🎾 Paddle Court</SelectItem>
+                          <SelectItem value="gym">{uiText("🏋️ Gym")}</SelectItem>
+                          <SelectItem value="ladies_gym">{uiText("👩 Ladies Gym")}</SelectItem>
+                          <SelectItem value="pt">{uiText("💪 PT (Personal Training)")}</SelectItem>
+                          <SelectItem value="crossfit">{uiText("🏃 CrossFit")}</SelectItem>
+                          <SelectItem value="football">{uiText("⚽ Football Academy")}</SelectItem>
+                          <SelectItem value="football_court">{uiText("⚽ Football Court")}</SelectItem>
+                          <SelectItem value="swimming">{uiText("🏊 Swimming")}</SelectItem>
+                          <SelectItem value="paddle_court">{uiText("🎾 Paddle Court")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="subscription_plan">Subscription Plan *</Label>
+                      <Label htmlFor="subscription_plan">{uiText("Subscription Plan *")}</Label>
                       <Select
                         value={formData.subscription_plan}
                         onValueChange={(value) => setFormData({ ...formData, subscription_plan: value })}
                         required
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select plan" />
+                          <SelectValue placeholder={uiText("Select plan")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="1_day">1 Day</SelectItem>
-                          <SelectItem value="1_month">1 Month</SelectItem>
-                          <SelectItem value="2_months">2 Months</SelectItem>
-                          <SelectItem value="3_months">3 Months</SelectItem>
-                          <SelectItem value="6_months">6 Months</SelectItem>
-                          <SelectItem value="1_year">1 Year</SelectItem>
+                          <SelectItem value="1_day">{uiText("1 Day")}</SelectItem>
+                          <SelectItem value="1_month">{uiText("1 Month")}</SelectItem>
+                          <SelectItem value="2_months">{uiText("2 Months")}</SelectItem>
+                          <SelectItem value="3_months">{uiText("3 Months")}</SelectItem>
+                          <SelectItem value="6_months">{uiText("6 Months")}</SelectItem>
+                          <SelectItem value="1_year">{uiText("1 Year")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1317,30 +1306,28 @@ const Members = () => {
 
                   {formData.zone === 'pt' && (
                     <div className="space-y-2">
-                      <Label htmlFor="coach_name">Coach Name</Label>
+                      <Label htmlFor="coach_name">{uiText("Coach Name")}</Label>
                       <Input
                         id="coach_name"
                         value={formData.coach_name}
                         onChange={(e) => setFormData({ ...formData, coach_name: e.target.value })}
-                        placeholder="Enter coach's name"
+                        placeholder={uiText("Enter coach's name")}
                       />
                     </div>
                   )}
 
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
-                      <Label>Payment Details *</Label>
+                      <Label>{uiText("Payment Details *")}</Label>
                       <Button type="button" variant="outline" size="sm" onClick={addPaymentEntry}>
-                        <Plus className="h-4 w-4 mr-1" />
-                        Add Payment
-                      </Button>
+                        <Plus className="h-4 w-4 mr-1" />{uiText("Add Payment")}</Button>
                     </div>
 
-                    {paymentEntries.map((entry, index) => (
+                    {uiText(paymentEntries.map((entry, index) => (
                       <div key={index} className="border rounded-lg p-4 space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium">Payment {index + 1}</span>
-                          {paymentEntries.length > 1 && (
+                          <span className="text-sm font-medium">{uiText("Payment ")}{uiText(index + 1)}</span>
+                          {uiText(paymentEntries.length > 1 && (
                             <Button
                               type="button"
                               variant="ghost"
@@ -1349,49 +1336,49 @@ const Members = () => {
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
-                          )}
+                          ))}
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                           <div className="space-y-2">
-                            <Label>Payment Method</Label>
+                            <Label>{uiText("Payment Method")}</Label>
                             <Select
                               value={entry.payment_method}
                               onValueChange={(value) => updatePaymentEntry(index, "payment_method", value)}
                             >
                               <SelectTrigger>
-                                <SelectValue placeholder="Select method" />
+                                <SelectValue placeholder={uiText("Select method")} />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="cash">Cash</SelectItem>
-                                <SelectItem value="card">Card</SelectItem>
-                                <SelectItem value="online">Online</SelectItem>
+                                <SelectItem value="cash">{uiText("Cash")}</SelectItem>
+                                <SelectItem value="card">{uiText("Card")}</SelectItem>
+                                <SelectItem value="online">{uiText("Online")}</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
                           <div className="space-y-2">
-                            <Label>Amount (AED)</Label>
+                            <Label>{uiText("Amount (AED)")}</Label>
                             <Input
                               type="number"
                               step="0.01"
                               value={entry.amount}
                               onChange={(e) => updatePaymentEntry(index, "amount", e.target.value)}
-                              placeholder="0.00"
+                              placeholder={uiText("0.00")}
                             />
                           </div>
                         </div>
                       </div>
-                    ))}
+                    )))}
 
                     <div className="bg-muted p-3 rounded-lg">
                       <div className="flex justify-between items-center">
-                        <span className="font-semibold">Total Payment:</span>
-                        <span className="text-lg font-bold">{getTotalPayment().toFixed(2)} AED</span>
+                        <span className="font-semibold">{uiText("Total Payment:")}</span>
+                        <span className="text-lg font-bold">{uiText(getTotalPayment().toFixed(2))}{uiText(" AED")}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="notes">Notes</Label>
+                    <Label htmlFor="notes">{uiText("Notes")}</Label>
                     <Textarea
                       id="notes"
                       value={formData.notes}
@@ -1400,7 +1387,7 @@ const Members = () => {
                     />
                   </div>
 
-                  {isAdmin && (
+                  {uiText(isAdmin && (
                     <div className="flex items-center space-x-2 p-3 rounded-lg border border-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-700">
                       <Checkbox
                         id="is_vip"
@@ -1409,14 +1396,14 @@ const Members = () => {
                       />
                       <Label htmlFor="is_vip" className="flex items-center gap-2 cursor-pointer">
                         <Crown className="h-4 w-4 text-yellow-600" />
-                        <span className="font-medium">VIP Pass</span>
-                        <span className="text-xs text-muted-foreground">(Payment NOT recorded in reports)</span>
+                        <span className="font-medium">{uiText("VIP Pass")}</span>
+                        <span className="text-xs text-muted-foreground">{uiText("(Payment NOT recorded in reports)")}</span>
                       </Label>
                     </div>
-                  )}
+                  ))}
 
                     <Button type="submit" className="w-full" disabled={loading}>
-                      {loading ? "Registering..." : "Register Member"}
+                      {uiText(loading ? "Registering..." : "Register Member")}
                     </Button>
                   </form>
                 )}
@@ -1430,7 +1417,7 @@ const Members = () => {
       <div>
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="h-5 w-5 text-primary" />
-          <h2 className="text-xl font-semibold">Membership Overview</h2>
+          <h2 className="text-xl font-semibold">{uiText("Membership Overview")}</h2>
         </div>
         
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -1459,7 +1446,7 @@ const Members = () => {
               
               <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {stat.title}
+                  {uiText(stat.title)}
                 </CardTitle>
                 <div 
                   className={cn(
@@ -1476,18 +1463,18 @@ const Members = () => {
               
               <CardContent>
                 <div className="stat-number text-3xl font-bold mb-2">
-                  {stat.value}
+                  {uiText(stat.value)}
                 </div>
                 
                 {/* Active/Expired breakdown */}
                 <div className="flex items-center gap-3 text-xs">
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full bg-accent" />
-                    <span className="text-accent font-medium">Active: {stat.active}</span>
+                    <span className="text-accent font-medium">{uiText("Active: ")}{uiText(stat.active)}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 rounded-full bg-destructive" />
-                    <span className="text-destructive font-medium">Expired: {stat.expired}</span>
+                    <span className="text-destructive font-medium">{uiText("Expired: ")}{uiText(stat.expired)}</span>
                   </div>
                 </div>
                 
@@ -1497,15 +1484,15 @@ const Members = () => {
                   </p>
                 )}
                 
-                {stat.trend && (
+                {uiText(stat.trend && (
                   <p className="text-xs font-medium text-accent mt-2 flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" />
-                    {stat.trend}
+                    {uiText(stat.trend)}
                   </p>
-                )}
+                ))}
                 
                 {/* Progress bar for active percentage */}
-                {stat.value > 0 && (
+                {uiText(stat.value > 0 && (
                   <div className="mt-3">
                     <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                       <div 
@@ -1520,7 +1507,7 @@ const Members = () => {
                       />
                     </div>
                   </div>
-                )}
+                ))}
               </CardContent>
             </Card>
           ))}
@@ -1553,7 +1540,7 @@ const Members = () => {
 
       {/* Members Card Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {filteredMembers.map((member) => (
+        {uiText(filteredMembers.map((member) => (
           <MemberCard
             key={member.id}
             member={member}
@@ -1563,20 +1550,18 @@ const Members = () => {
               setDetailsSheetOpen(true);
             }}
           />
-        ))}
+        )))}
       </div>
 
-      {filteredMembers.length === 0 && (
+      {uiText(filteredMembers.length === 0 && (
         <Card className="py-12">
           <CardContent className="text-center">
             <Users className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium text-muted-foreground">No members found</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              Try adjusting your search or filters
-            </p>
+            <h3 className="text-lg font-medium text-muted-foreground">{uiText("No members found")}</h3>
+            <p className="text-sm text-muted-foreground mt-1">{uiText("Try adjusting your search or filters")}</p>
           </CardContent>
         </Card>
-      )}
+      ))}
 
       {/* Member Details Side Sheet */}
       <MemberDetailsSheet
@@ -1598,12 +1583,12 @@ const Members = () => {
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Edit Member</DialogTitle>
+            <DialogTitle>{uiText("Edit Member")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdateMember} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="edit_full_name">Full Name *</Label>
+                <Label htmlFor="edit_full_name">{uiText("Full Name *")}</Label>
                 <Input
                   id="edit_full_name"
                   value={formData.full_name}
@@ -1612,18 +1597,18 @@ const Members = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_gender">Gender *</Label>
+                <Label htmlFor="edit_gender">{uiText("Gender *")}</Label>
                 <Select
                   value={formData.gender}
                   onValueChange={(value) => setFormData({ ...formData, gender: value })}
                   required
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select gender" />
+                    <SelectValue placeholder={uiText("Select gender")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="male">Male</SelectItem>
-                    <SelectItem value="female">Female</SelectItem>
+                    <SelectItem value="male">{uiText("Male")}</SelectItem>
+                    <SelectItem value="female">{uiText("Female")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1631,7 +1616,7 @@ const Members = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="edit_phone_number">Phone Number *</Label>
+                <Label htmlFor="edit_phone_number">{uiText("Phone Number *")}</Label>
                 <Input
                   id="edit_phone_number"
                   value={formData.phone_number}
@@ -1640,7 +1625,7 @@ const Members = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_date_of_birth">Date of Birth</Label>
+                <Label htmlFor="edit_date_of_birth">{uiText("Date of Birth")}</Label>
                 <Input
                   id="edit_date_of_birth"
                   type="date"
@@ -1651,7 +1636,7 @@ const Members = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit_notes">Notes</Label>
+              <Label htmlFor="edit_notes">{uiText("Notes")}</Label>
               <Textarea
                 id="edit_notes"
                 value={formData.notes}
@@ -1660,7 +1645,7 @@ const Members = () => {
               />
             </div>
 
-            {isAdmin && (
+            {uiText(isAdmin && (
               <div className="flex items-center space-x-2 p-3 rounded-lg border border-yellow-300 bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-700">
                 <Checkbox
                   id="edit_is_vip"
@@ -1669,14 +1654,14 @@ const Members = () => {
                 />
                 <Label htmlFor="edit_is_vip" className="flex items-center gap-2 cursor-pointer">
                   <Crown className="h-4 w-4 text-yellow-600" />
-                  <span className="font-medium">VIP Pass</span>
-                  <span className="text-xs text-muted-foreground">(Payment NOT recorded in reports)</span>
+                  <span className="font-medium">{uiText("VIP Pass")}</span>
+                  <span className="text-xs text-muted-foreground">{uiText("(Payment NOT recorded in reports)")}</span>
                 </Label>
               </div>
-            )}
+            ))}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Updating..." : "Update Member"}
+              {uiText(loading ? "Updating..." : "Update Member")}
             </Button>
           </form>
         </DialogContent>
@@ -1686,50 +1671,50 @@ const Members = () => {
       <Dialog open={renewDialogOpen} onOpenChange={setRenewDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Renew Membership - {renewingMember?.full_name}</DialogTitle>
+            <DialogTitle>{uiText("Renew Membership - ")}{renewingMember?.full_name}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleRenewalSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="renew_zone">Zone *</Label>
+                <Label htmlFor="renew_zone">{uiText("Zone *")}</Label>
                 <Select
                   value={formData.zone}
                   onValueChange={(value) => setFormData({ ...formData, zone: value })}
                   required
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select zone" />
+                    <SelectValue placeholder={uiText("Select zone")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="gym">Gym</SelectItem>
-                    <SelectItem value="ladies_gym">Ladies Gym</SelectItem>
-                    <SelectItem value="pt">PT (Personal Training)</SelectItem>
-                    <SelectItem value="crossfit">CrossFit</SelectItem>
-                    <SelectItem value="football_student">Football Academy</SelectItem>
-                    <SelectItem value="football_court">Football Court</SelectItem>
-                    <SelectItem value="swimming">Swimming</SelectItem>
-                    <SelectItem value="paddle_court">Paddle Court</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="gym">{uiText("Gym")}</SelectItem>
+                    <SelectItem value="ladies_gym">{uiText("Ladies Gym")}</SelectItem>
+                    <SelectItem value="pt">{uiText("PT (Personal Training)")}</SelectItem>
+                    <SelectItem value="crossfit">{uiText("CrossFit")}</SelectItem>
+                    <SelectItem value="football_student">{uiText("Football Academy")}</SelectItem>
+                    <SelectItem value="football_court">{uiText("Football Court")}</SelectItem>
+                    <SelectItem value="swimming">{uiText("Swimming")}</SelectItem>
+                    <SelectItem value="paddle_court">{uiText("Paddle Court")}</SelectItem>
+                    <SelectItem value="other">{uiText("Other")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="renew_subscription_plan">Subscription Plan *</Label>
+                <Label htmlFor="renew_subscription_plan">{uiText("Subscription Plan *")}</Label>
                 <Select
                   value={formData.subscription_plan}
                   onValueChange={(value) => setFormData({ ...formData, subscription_plan: value })}
                   required
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select plan" />
+                    <SelectValue placeholder={uiText("Select plan")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1_day">1 Day</SelectItem>
-                    <SelectItem value="1_month">1 Month</SelectItem>
-                    <SelectItem value="2_months">2 Months</SelectItem>
-                    <SelectItem value="3_months">3 Months</SelectItem>
-                    <SelectItem value="6_months">6 Months</SelectItem>
-                    <SelectItem value="1_year">1 Year</SelectItem>
+                    <SelectItem value="1_day">{uiText("1 Day")}</SelectItem>
+                    <SelectItem value="1_month">{uiText("1 Month")}</SelectItem>
+                    <SelectItem value="2_months">{uiText("2 Months")}</SelectItem>
+                    <SelectItem value="3_months">{uiText("3 Months")}</SelectItem>
+                    <SelectItem value="6_months">{uiText("6 Months")}</SelectItem>
+                    <SelectItem value="1_year">{uiText("1 Year")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1737,18 +1722,18 @@ const Members = () => {
 
             {formData.zone === 'pt' && (
               <div className="space-y-2">
-                <Label htmlFor="renew_coach_name">Coach Name</Label>
+                <Label htmlFor="renew_coach_name">{uiText("Coach Name")}</Label>
                 <Input
                   id="renew_coach_name"
                   value={formData.coach_name}
                   onChange={(e) => setFormData({ ...formData, coach_name: e.target.value })}
-                  placeholder="Enter coach's name"
+                  placeholder={uiText("Enter coach's name")}
                 />
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="renew_payment_date">Payment Date *</Label>
+              <Label htmlFor="renew_payment_date">{uiText("Payment Date *")}</Label>
               <Input
                 id="renew_payment_date"
                 type="date"
@@ -1757,13 +1742,11 @@ const Members = () => {
                 max={format(new Date(), "yyyy-MM-dd")}
                 required
               />
-              <p className="text-xs text-muted-foreground">
-                Select the actual date the payment was made
-              </p>
+              <p className="text-xs text-muted-foreground">{uiText("Select the actual date the payment was made")}</p>
             </div>
 
             {/* Renewal Preview Section */}
-            {renewalPreview && (
+            {uiText(renewalPreview && (
               <div className={cn(
                 "rounded-lg border p-4 space-y-3",
                 renewalPreview.isExtension 
@@ -1771,22 +1754,18 @@ const Members = () => {
                   : "bg-muted/50 border-border"
               )}>
                 {/* Toggle for extend/reset mode - only show if active service exists */}
-                {renewalPreview.hasActiveService && (
+                {uiText(renewalPreview.hasActiveService && (
                   <div className="flex items-center justify-between pb-3 border-b border-border/50">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="bg-accent/10 text-accent border-accent/30">
-                        <Calendar className="h-3 w-3 mr-1" />
-                        Active Membership
-                      </Badge>
-                      <span className="text-sm text-muted-foreground">
-                        Expires: {format(renewalPreview.currentExpiry!, 'dd/MM/yyyy')} ({renewalPreview.daysRemaining} days left)
-                      </span>
+                        <Calendar className="h-3 w-3 mr-1" />{uiText("Active Membership")}</Badge>
+                      <span className="text-sm text-muted-foreground">{uiText("Expires: ")}{uiText(format(renewalPreview.currentExpiry!, 'dd/MM/yyyy'))}{uiText(" (")}{uiText(renewalPreview.daysRemaining)}{uiText(" days left)")}</span>
                     </div>
                   </div>
-                )}
+                ))}
 
                 {/* Mode Toggle */}
-                {renewalPreview.hasActiveService && (
+                {uiText(renewalPreview.hasActiveService && (
                   <div className="flex gap-2">
                     <Button
                       type="button"
@@ -1798,9 +1777,7 @@ const Members = () => {
                         renewalMode === 'extend' && "bg-accent hover:bg-accent/90"
                       )}
                     >
-                      <TrendingUp className="h-4 w-4 mr-2" />
-                      Extend (Add to Current)
-                    </Button>
+                      <TrendingUp className="h-4 w-4 mr-2" />{uiText("Extend (Add to Current)")}</Button>
                     <Button
                       type="button"
                       variant={renewalMode === 'reset' ? 'default' : 'outline'}
@@ -1808,74 +1785,67 @@ const Members = () => {
                       onClick={() => setRenewalMode('reset')}
                       className="flex-1"
                     >
-                      <Calendar className="h-4 w-4 mr-2" />
-                      Reset (Start Fresh)
-                    </Button>
+                      <Calendar className="h-4 w-4 mr-2" />{uiText("Reset (Start Fresh)")}</Button>
                   </div>
-                )}
+                ))}
                 
                 <div className="grid grid-cols-2 gap-4 text-sm">
-                  {renewalPreview.isExtension ? (
+                  {uiText(renewalPreview.isExtension ? (
                     <>
                       <div>
-                        <span className="text-muted-foreground">Current Expiry:</span>
+                        <span className="text-muted-foreground">{uiText("Current Expiry:")}</span>
                         <p className="font-medium">
-                          {format(renewalPreview.currentExpiry!, 'dd/MM/yyyy')}
+                          {uiText(format(renewalPreview.currentExpiry!, 'dd/MM/yyyy'))}
                         </p>
                       </div>
                       <div>
-                        <span className="text-muted-foreground">+ Plan Duration:</span>
+                        <span className="text-muted-foreground">{uiText("+ Plan Duration:")}</span>
                         <p className="font-medium">
-                          {formData.subscription_plan.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          {uiText(formData.subscription_plan.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()))}
                         </p>
                       </div>
                     </>
                   ) : (
                     <>
                       <div>
-                        <span className="text-muted-foreground">Start Date:</span>
-                        <p className="font-medium">{format(renewalPreview.startDate!, 'dd/MM/yyyy')}</p>
+                        <span className="text-muted-foreground">{uiText("Start Date:")}</span>
+                        <p className="font-medium">{uiText(format(renewalPreview.startDate!, 'dd/MM/yyyy'))}</p>
                       </div>
                       <div>
-                        <span className="text-muted-foreground">Plan:</span>
+                        <span className="text-muted-foreground">{uiText("Plan:")}</span>
                         <p className="font-medium">
-                          {formData.subscription_plan.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          {uiText(formData.subscription_plan.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()))}
                         </p>
                       </div>
                     </>
-                  )}
+                  ))}
                 </div>
                 
                 <div className="border-t border-border/50 pt-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">New Expiry Date:</span>
+                    <span className="text-muted-foreground">{uiText("New Expiry Date:")}</span>
                     <span className="text-lg font-bold text-accent">
-                      {format(renewalPreview.newExpiry, 'dd/MM/yyyy')} ✓
-                    </span>
+                      {uiText(format(renewalPreview.newExpiry, 'dd/MM/yyyy'))}{uiText(" ✓")}</span>
                   </div>
-                  {renewalPreview.hasActiveService && !renewalPreview.isExtension && (
-                    <p className="text-xs text-orange-500 mt-1">
-                      ⚠️ Reset mode: {renewalPreview.daysRemaining} remaining days will be lost
-                    </p>
-                  )}
+                  {uiText(renewalPreview.hasActiveService && !renewalPreview.isExtension && (
+                    <p className="text-xs text-orange-500 mt-1">{uiText("⚠️ Reset mode: ")}{uiText(renewalPreview.daysRemaining)}{uiText(" remaining days will be lost")}</p>
+                  ))}
                 </div>
               </div>
-            )}
+            ))}
 
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <Label>Payment Details *</Label>
+                <Label>{uiText("Payment Details *")}</Label>
                 <Button type="button" variant="outline" size="sm" onClick={addPaymentEntry}>
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add Payment
-                </Button>
+                  <Plus className="h-4 w-4 mr-1" />{uiText("Add Payment")}</Button>
               </div>
 
-              {paymentEntries.map((entry, index) => (
+              {uiText(paymentEntries.map((entry, index) => (
                 <div key={index} className="border rounded-lg p-4 space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm font-medium">Payment {index + 1}</span>
-                    {paymentEntries.length > 1 && (
+                    <span className="text-sm font-medium">{uiText("Payment ")}{uiText(index + 1)}</span>
+                    {uiText(paymentEntries.length > 1 && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -1884,43 +1854,43 @@ const Members = () => {
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
-                    )}
+                    ))}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label>Payment Method</Label>
+                      <Label>{uiText("Payment Method")}</Label>
                       <Select
                         value={entry.payment_method}
                         onValueChange={(value) => updatePaymentEntry(index, "payment_method", value)}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select method" />
+                          <SelectValue placeholder={uiText("Select method")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="cash">Cash</SelectItem>
-                          <SelectItem value="card">Card</SelectItem>
-                          <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
+                          <SelectItem value="cash">{uiText("Cash")}</SelectItem>
+                          <SelectItem value="card">{uiText("Card")}</SelectItem>
+                          <SelectItem value="bank_transfer">{uiText("Bank Transfer")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Amount (AED)</Label>
+                      <Label>{uiText("Amount (AED)")}</Label>
                       <Input
                         type="number"
                         step="0.01"
                         value={entry.amount}
                         onChange={(e) => updatePaymentEntry(index, "amount", e.target.value)}
-                        placeholder="0.00"
+                        placeholder={uiText("0.00")}
                       />
                     </div>
                   </div>
                 </div>
-              ))}
+              )))}
 
               <div className="bg-muted p-3 rounded-lg">
                 <div className="flex justify-between items-center">
-                  <span className="font-semibold">Total Payment:</span>
-                  <span className="text-lg font-bold">{getTotalPayment().toFixed(2)} AED</span>
+                  <span className="font-semibold">{uiText("Total Payment:")}</span>
+                  <span className="text-lg font-bold">{uiText(getTotalPayment().toFixed(2))}{uiText(" AED")}</span>
                 </div>
               </div>
             </div>
@@ -1930,7 +1900,7 @@ const Members = () => {
               className="w-full"
               disabled={loading || !formData.zone || !formData.subscription_plan || (formData.zone === 'pt' && !formData.coach_name)}
             >
-              {loading ? "Renewing..." : "Renew Membership"}
+              {uiText(loading ? "Renewing..." : "Renew Membership")}
             </Button>
           </form>
         </DialogContent>
@@ -1940,13 +1910,13 @@ const Members = () => {
       <Dialog open={addServiceDialogOpen} onOpenChange={setAddServiceDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add Service - {addingServiceMember?.full_name}</DialogTitle>
+            <DialogTitle>{uiText("Add Service - ")}{addingServiceMember?.full_name}</DialogTitle>
           </DialogHeader>
           
           {/* Existing Services Display */}
           {addingServiceMember?.member_services && addingServiceMember.member_services.length > 0 && (
             <div className="bg-muted/50 p-4 rounded-lg space-y-2 border">
-              <Label className="text-sm font-semibold">Current Services</Label>
+              <Label className="text-sm font-semibold">{uiText("Current Services")}</Label>
               <div className="flex flex-wrap gap-2">
                 {addingServiceMember.member_services
                   .filter((s: any) => s.is_active)
@@ -1965,70 +1935,67 @@ const Members = () => {
                         )}
                       >
                         <Badge className={cn("text-xs", color)}>
-                          {status === "active" ? "Active" : status === "expiring" ? "Expiring Soon" : "Expired"}
+                          {uiText(status === "active" ? "Active" : status === "expiring" ? "Expiring Soon" : "Expired")}
                         </Badge>
-                        <span className="font-medium">{getZoneLabel(service.zone)}</span>
-                        <span className="text-muted-foreground">
-                          Expires: {format(new Date(service.expiry_date), 'dd/MM/yyyy')}
+                        <span className="font-medium">{uiText(getZoneLabel(service.zone))}</span>
+                        <span className="text-muted-foreground">{uiText("Expires: ")}{uiText(format(new Date(service.expiry_date), 'dd/MM/yyyy'))}
                         </span>
                         {service.coach_name && (
-                          <span className="text-muted-foreground text-xs">(Coach: {service.coach_name})</span>
+                          <span className="text-muted-foreground text-xs">{uiText("(Coach: ")}{service.coach_name}{uiText(")")}</span>
                         )}
                       </div>
                     );
                   })}
               </div>
-              {addingServiceMember.member_services.filter((s: any) => !s.is_active || new Date(s.expiry_date) < new Date()).length > 0 && (
-                <p className="text-xs text-muted-foreground mt-2">
-                  + {addingServiceMember.member_services.filter((s: any) => !s.is_active || new Date(s.expiry_date) < new Date()).length} expired service(s)
-                </p>
-              )}
+              {uiText(addingServiceMember.member_services.filter((s: any) => !s.is_active || new Date(s.expiry_date) < new Date()).length > 0 && (
+                <p className="text-xs text-muted-foreground mt-2">{uiText("+ ")}{uiText(addingServiceMember.member_services.filter((s: any) => !s.is_active || new Date(s.expiry_date) < new Date()).length)}{uiText(" expired service(s)")}</p>
+              ))}
             </div>
           )}
           
           <form onSubmit={handleAddServiceSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="add_zone">Zone *</Label>
+                <Label htmlFor="add_zone">{uiText("Zone *")}</Label>
                 <Select
                   value={formData.zone}
                   onValueChange={(value) => setFormData({ ...formData, zone: value })}
                   required
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select zone" />
+                    <SelectValue placeholder={uiText("Select zone")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="gym">Gym</SelectItem>
-                    <SelectItem value="ladies_gym">Ladies Gym</SelectItem>
-                    <SelectItem value="pt">PT (Personal Training)</SelectItem>
-                    <SelectItem value="crossfit">CrossFit</SelectItem>
-                    <SelectItem value="football_student">Football Academy</SelectItem>
-                    <SelectItem value="football_court">Football Court</SelectItem>
-                    <SelectItem value="swimming">Swimming</SelectItem>
-                    <SelectItem value="paddle_court">Paddle Court</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="gym">{uiText("Gym")}</SelectItem>
+                    <SelectItem value="ladies_gym">{uiText("Ladies Gym")}</SelectItem>
+                    <SelectItem value="pt">{uiText("PT (Personal Training)")}</SelectItem>
+                    <SelectItem value="crossfit">{uiText("CrossFit")}</SelectItem>
+                    <SelectItem value="football_student">{uiText("Football Academy")}</SelectItem>
+                    <SelectItem value="football_court">{uiText("Football Court")}</SelectItem>
+                    <SelectItem value="swimming">{uiText("Swimming")}</SelectItem>
+                    <SelectItem value="paddle_court">{uiText("Paddle Court")}</SelectItem>
+                    <SelectItem value="other">{uiText("Other")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="add_subscription_plan">Subscription Plan *</Label>
+                <Label htmlFor="add_subscription_plan">{uiText("Subscription Plan *")}</Label>
                 <Select
                   value={formData.subscription_plan}
                   onValueChange={(value) => setFormData({ ...formData, subscription_plan: value })}
                   required
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select plan" />
+                    <SelectValue placeholder={uiText("Select plan")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1_day">1 Day</SelectItem>
-                    <SelectItem value="1_month">1 Month</SelectItem>
-                    <SelectItem value="2_months">2 Months</SelectItem>
-                    <SelectItem value="3_months">3 Months</SelectItem>
-                    <SelectItem value="6_months">6 Months</SelectItem>
-                    <SelectItem value="1_year">1 Year</SelectItem>
+                    <SelectItem value="1_day">{uiText("1 Day")}</SelectItem>
+                    <SelectItem value="1_month">{uiText("1 Month")}</SelectItem>
+                    <SelectItem value="2_months">{uiText("2 Months")}</SelectItem>
+                    <SelectItem value="3_months">{uiText("3 Months")}</SelectItem>
+                    <SelectItem value="6_months">{uiText("6 Months")}</SelectItem>
+                    <SelectItem value="1_year">{uiText("1 Year")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -2036,18 +2003,18 @@ const Members = () => {
 
             {formData.zone === 'pt' && (
               <div className="space-y-2">
-                <Label htmlFor="add_coach_name">Coach Name</Label>
+                <Label htmlFor="add_coach_name">{uiText("Coach Name")}</Label>
                 <Input
                   id="add_coach_name"
                   value={formData.coach_name}
                   onChange={(e) => setFormData({ ...formData, coach_name: e.target.value })}
-                  placeholder="Enter coach name (optional)"
+                  placeholder={uiText("Enter coach name (optional)")}
                 />
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="add_payment_date">Payment Date *</Label>
+              <Label htmlFor="add_payment_date">{uiText("Payment Date *")}</Label>
               <Input
                 id="add_payment_date"
                 type="date"
@@ -2059,21 +2026,19 @@ const Members = () => {
 
             <div className="space-y-3">
               <div className="flex justify-between items-center">
-                <Label>Payment Details *</Label>
+                <Label>{uiText("Payment Details *")}</Label>
                 <Button 
                   type="button" 
                   variant="outline" 
                   size="sm"
                   onClick={addPaymentEntry}
                 >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Add Payment Method
-                </Button>
+                  <Plus className="h-4 w-4 mr-1" />{uiText("Add Payment Method")}</Button>
               </div>
 
-              {paymentEntries.map((entry, index) => (
+              {uiText(paymentEntries.map((entry, index) => (
                 <div key={index} className="relative p-4 border rounded-lg space-y-3">
-                  {paymentEntries.length > 1 && (
+                  {uiText(paymentEntries.length > 1 && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -2083,42 +2048,42 @@ const Members = () => {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                  )}
+                  ))}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Payment Method</Label>
+                      <Label>{uiText("Payment Method")}</Label>
                       <Select
                         value={entry.payment_method}
                         onValueChange={(value) => updatePaymentEntry(index, "payment_method", value)}
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select method" />
+                          <SelectValue placeholder={uiText("Select method")} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="cash">💵 Cash</SelectItem>
-                          <SelectItem value="card">💳 Card</SelectItem>
-                          <SelectItem value="online">🌐 Online Transfer</SelectItem>
+                          <SelectItem value="cash">{uiText("💵 Cash")}</SelectItem>
+                          <SelectItem value="card">{uiText("💳 Card")}</SelectItem>
+                          <SelectItem value="online">{uiText("🌐 Online Transfer")}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>Amount (AED)</Label>
+                      <Label>{uiText("Amount (AED)")}</Label>
                       <Input
                         type="number"
                         step="0.01"
                         value={entry.amount}
                         onChange={(e) => updatePaymentEntry(index, "amount", e.target.value)}
-                        placeholder="0.00"
+                        placeholder={uiText("0.00")}
                       />
                     </div>
                   </div>
                 </div>
-              ))}
+              )))}
 
               <div className="bg-muted p-3 rounded-lg">
                 <div className="flex justify-between items-center">
-                  <span className="font-semibold">Total Payment:</span>
-                  <span className="text-lg font-bold">{getTotalPayment().toFixed(2)} AED</span>
+                  <span className="font-semibold">{uiText("Total Payment:")}</span>
+                  <span className="text-lg font-bold">{uiText(getTotalPayment().toFixed(2))}{uiText(" AED")}</span>
                 </div>
               </div>
             </div>
@@ -2128,7 +2093,7 @@ const Members = () => {
               className="w-full"
               disabled={loading || !formData.zone || !formData.subscription_plan || (formData.zone === 'pt' && !formData.coach_name)}
             >
-              {loading ? "Adding Service..." : "Add Service"}
+              {uiText(loading ? "Adding Service..." : "Add Service")}
             </Button>
           </form>
         </DialogContent>
@@ -2138,7 +2103,7 @@ const Members = () => {
       <Dialog open={viewCardDialogOpen} onOpenChange={setViewCardDialogOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Member Card</DialogTitle>
+            <DialogTitle>{uiText("Member Card")}</DialogTitle>
           </DialogHeader>
           {viewingMember && viewingMember.member_services && viewingMember.member_services.length > 0 && (
             <DigitalMemberCard
@@ -2164,7 +2129,7 @@ const Members = () => {
       }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Member Card Created Successfully!</DialogTitle>
+            <DialogTitle>{uiText("Member Card Created Successfully!")}</DialogTitle>
           </DialogHeader>
           {newMemberData && newMemberData.activeService && (
             <DigitalMemberCard

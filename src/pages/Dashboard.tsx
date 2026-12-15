@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Users, UserCheck, UserX, TrendingUp } from "lucide-react";
 
 const Dashboard = () => {
+  const { t: uiText } = useTranslation();
   const { isAdmin, isReceptionist, isAccounts, loading } = useAuth();
 
   if (loading) {
@@ -16,7 +19,7 @@ const Dashboard = () => {
       <div className="flex min-h-[400px] items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Loading dashboard...</p>
+          <p className="mt-4 text-muted-foreground">{uiText("Loading dashboard...")}</p>
         </div>
       </div>
     );
@@ -39,14 +42,12 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Welcome to Asatheer Sports Academy</h1>
-        <p className="text-muted-foreground">Dashboard</p>
+        <h1 className="text-3xl font-bold">{uiText("Welcome to Asatheer Sports Academy")}</h1>
+        <p className="text-muted-foreground">{uiText("Dashboard")}</p>
       </div>
       <Card>
         <CardContent className="pt-6">
-          <p className="text-center text-muted-foreground">
-            Please contact an administrator to assign you a role for access to dashboard features.
-          </p>
+          <p className="text-center text-muted-foreground">{uiText("Please contact an administrator to assign you a role for access to dashboard features.")}</p>
         </CardContent>
       </Card>
     </div>
@@ -54,6 +55,7 @@ const Dashboard = () => {
 };
 
 const LegacyDashboard = () => {
+  const { t: uiText } = useTranslation();
   const [stats, setStats] = useState({
     totalMembers: 0,
     activeMembers: 0,
@@ -137,43 +139,41 @@ const LegacyDashboard = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Dashboard Overview</h1>
-        <p className="text-muted-foreground">Welcome to Asatheer Sports Academy</p>
+        <h1 className="text-3xl font-bold">{uiText("Dashboard Overview")}</h1>
+        <p className="text-muted-foreground">{uiText("Welcome to Asatheer Sports Academy")}</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((stat) => (
+        {uiText(statCards.map((stat) => (
           <Card key={stat.title}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText(stat.title)}</CardTitle>
               <stat.icon className={`h-5 w-5 ${stat.color}`} />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stat.value}</div>
+              <div className="text-2xl font-bold">{uiText(stat.value)}</div>
             </CardContent>
           </Card>
-        ))}
+        )))}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Cash Sales</CardTitle>
+            <CardTitle>{uiText("Cash Sales")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-green-600">
-              AED {stats.totalCash.toFixed(2)}
+            <div className="text-3xl font-bold text-green-600">{uiText("AED ")}{uiText(stats.totalCash.toFixed(2))}
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Card Sales</CardTitle>
+            <CardTitle>{uiText("Card Sales")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-primary">
-              AED {stats.totalCard.toFixed(2)}
+            <div className="text-3xl font-bold text-primary">{uiText("AED ")}{uiText(stats.totalCard.toFixed(2))}
             </div>
           </CardContent>
         </Card>

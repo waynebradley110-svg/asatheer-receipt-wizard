@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useMemo } from "react";
 import {
   ComposedChart,
@@ -23,6 +25,7 @@ interface FuturisticRevenueTrendChartProps {
 }
 
 const FuturisticRevenueTrendChart = ({ data }: FuturisticRevenueTrendChartProps) => {
+  const { t: uiText } = useTranslation();
   const chartData = useMemo(() => {
     return data.map((item) => ({
       date: format(new Date(item.date), "MMM dd"),
@@ -37,12 +40,12 @@ const FuturisticRevenueTrendChart = ({ data }: FuturisticRevenueTrendChartProps)
     if (active && payload && payload.length) {
       return (
         <div className="bg-[#1a1f2e] border border-white/10 rounded-lg p-3 shadow-xl backdrop-blur-sm">
-          <p className="text-white/60 text-xs mb-2">{label}</p>
-          {payload.map((entry: any, index: number) => (
+          <p className="text-white/60 text-xs mb-2">{uiText(label)}</p>
+          {uiText(payload.map((entry: any, index: number) => (
             <p key={index} className="text-sm font-medium" style={{ color: entry.color }}>
-              {entry.name}: {entry.name === "Revenue" ? `AED ${entry.value.toFixed(0)}` : entry.value}
+              {uiText(entry.name)}{uiText(": ")}{uiText(entry.name === "Revenue" ? `AED ${entry.value.toFixed(0)}` : entry.value)}
             </p>
-          ))}
+          )))}
         </div>
       );
     }

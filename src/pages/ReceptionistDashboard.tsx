@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +13,7 @@ import { FootballSales } from "@/components/FootballSales";
 import { MassageSales } from "@/components/MassageSales";
 
 const ReceptionistDashboard = () => {
+  const { t: uiText } = useTranslation();
   const [activeTab, setActiveTab] = useState("overview");
   const [stats, setStats] = useState({
     totalMembers: 0,
@@ -101,30 +104,24 @@ const ReceptionistDashboard = () => {
               <Users className="h-8 w-8 text-accent" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                Reception Hub
-              </h1>
-              <p className="text-muted-foreground text-lg mt-1">
-                Member services and attendance tracking
-              </p>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("Reception Hub")}</h1>
+              <p className="text-muted-foreground text-lg mt-1">{uiText("Member services and attendance tracking")}</p>
             </div>
           </div>
           
           <div className="flex gap-3">
             <Button size="lg" className="bg-accent hover:bg-accent/90">
-              <UserCheck className="mr-2 h-5 w-5" />
-              Quick Check-in
-            </Button>
+              <UserCheck className="mr-2 h-5 w-5" />{uiText("Quick Check-in")}</Button>
           </div>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="cafe">Cafe Sales</TabsTrigger>
-          <TabsTrigger value="football">Football Court</TabsTrigger>
-          <TabsTrigger value="massage">Massage</TabsTrigger>
+          <TabsTrigger value="overview">{uiText("Overview")}</TabsTrigger>
+          <TabsTrigger value="cafe">{uiText("Cafe Sales")}</TabsTrigger>
+          <TabsTrigger value="football">{uiText("Football Court")}</TabsTrigger>
+          <TabsTrigger value="massage">{uiText("Massage")}</TabsTrigger>
         </TabsList>
 
         {activeTab === "overview" && (
@@ -154,7 +151,7 @@ const ReceptionistDashboard = () => {
                   
                   <CardHeader className="flex flex-row items-center justify-between pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      {stat.title}
+                      {uiText(stat.title)}
                     </CardTitle>
                     <div 
                       className={cn(
@@ -171,19 +168,19 @@ const ReceptionistDashboard = () => {
                   
                   <CardContent>
                     <div className="stat-number text-3xl font-bold mb-1">
-                      {stat.value}
+                      {uiText(stat.value)}
                     </div>
                     {stat.description && (
                       <p className="text-xs text-muted-foreground">
                         {stat.description}
                       </p>
                     )}
-                    {stat.trend && (
+                    {uiText(stat.trend && (
                       <p className="text-xs font-medium text-accent mt-1 flex items-center gap-1">
                         <TrendingUp className="h-3 w-3" />
-                        {stat.trend}
+                        {uiText(stat.trend)}
                       </p>
-                    )}
+                    ))}
                   </CardContent>
                 </Card>
               ))}
@@ -192,12 +189,10 @@ const ReceptionistDashboard = () => {
             <div className="grid gap-4 lg:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
+                  <CardTitle>{uiText("Quick Actions")}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    Use the sidebar to access member registration, attendance tracking, and member management features.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{uiText("Use the sidebar to access member registration, attendance tracking, and member management features.")}</p>
                 </CardContent>
               </Card>
 
@@ -206,23 +201,23 @@ const ReceptionistDashboard = () => {
           </div>
         )}
 
-        {activeTab === "cafe" && (
+        {uiText(activeTab === "cafe" && (
           <div className="space-y-4">
             <CafeSales />
           </div>
-        )}
+        ))}
 
-        {activeTab === "football" && (
+        {uiText(activeTab === "football" && (
           <div className="space-y-4">
             <FootballSales />
           </div>
-        )}
+        ))}
 
-        {activeTab === "massage" && (
+        {uiText(activeTab === "massage" && (
           <div className="space-y-4">
             <MassageSales />
           </div>
-        )}
+        ))}
       </Tabs>
     </div>
   );

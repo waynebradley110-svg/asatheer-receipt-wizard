@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,6 +31,7 @@ export const DigitalMemberCard = ({
   barcode,
   paymentAmount: initialAmount
 }: DigitalMemberCardProps) => {
+  const { t: uiText } = useTranslation();
   const cardRef = useRef<HTMLDivElement>(null);
   const barcodeRef = useRef<SVGSVGElement>(null);
   const [paymentAmount, setPaymentAmount] = useState<number>(initialAmount || 0);
@@ -151,11 +154,11 @@ export const DigitalMemberCard = ({
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
 
-      toast.success("Card downloaded successfully!");
+      toast.success(uiText("Card downloaded successfully!"));
     } catch (error) {
       toast.dismiss(loadingToast);
       console.error('Error downloading card:', error);
-      toast.error(`Failed to download card: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      toast.error(uiText(`Failed to download card: ${error instanceof Error ? error.message : 'Unknown error'}`));
     }
   };
 
@@ -219,7 +222,7 @@ export const DigitalMemberCard = ({
 
       canvas.toBlob(async (blob) => {
         if (!blob) {
-          toast.error("Failed to generate image");
+          toast.error(uiText("Failed to generate image"));
           return;
         }
 
@@ -233,11 +236,11 @@ export const DigitalMemberCard = ({
               title: 'Asatheer Sports Academy Member Card',
               text: whatsappMessage,
             });
-            toast.success("Shared successfully!");
+            toast.success(uiText("Shared successfully!"));
           } catch (shareError) {
             if ((shareError as Error).name !== 'AbortError') {
               console.error('Share error:', shareError);
-              toast.error("Failed to share");
+              toast.error(uiText("Failed to share"));
             }
           }
         } else {
@@ -247,13 +250,13 @@ export const DigitalMemberCard = ({
           link.href = URL.createObjectURL(blob);
           link.click();
           
-          toast.info("Card downloaded! Please share it manually on WhatsApp");
+          toast.info(uiText("Card downloaded! Please share it manually on WhatsApp"));
         }
       }, 'image/png');
     } catch (error) {
       toast.dismiss(loadingToast);
       console.error('Error sharing card:', error);
-      toast.error(`Failed to share card: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      toast.error(uiText(`Failed to share card: ${error instanceof Error ? error.message : 'Unknown error'}`));
     }
   };
 
@@ -262,13 +265,9 @@ export const DigitalMemberCard = ({
       {/* Action Buttons - Moved to top for better visibility */}
       <div className="flex gap-3 justify-center flex-wrap">
         <Button onClick={downloadCard} variant="default" size="default" className="gap-2">
-          <Download className="h-4 w-4" />
-          Download Card
-        </Button>
+          <Download className="h-4 w-4" />{uiText("Download Card")}</Button>
         <Button onClick={shareOnWhatsApp} variant="outline" size="default" className="gap-2">
-          <Share2 className="h-4 w-4" />
-          Share on WhatsApp
-        </Button>
+          <Share2 className="h-4 w-4" />{uiText("Share on WhatsApp")}</Button>
       </div>
 
       {/* Card Preview - Scaled down for viewing, but full size for download */}
@@ -287,37 +286,37 @@ export const DigitalMemberCard = ({
             <div className="absolute top-2 left-2">
               <Zap className="h-3 w-3 text-yellow-300 fill-yellow-300" />
             </div>
-            <h1 className="text-sm font-bold tracking-wide mb-1">ASATHEER SPORTS ACADEMY</h1>
-            <p className="text-[10px] opacity-90 font-medium">MEMBER IDENTIFICATION CARD</p>
+            <h1 className="text-sm font-bold tracking-wide mb-1">{uiText("ASATHEER SPORTS ACADEMY")}</h1>
+            <p className="text-[10px] opacity-90 font-medium">{uiText("MEMBER IDENTIFICATION CARD")}</p>
           </div>
 
           {/* Member Details */}
           <div className="p-3 space-y-2">
             <div className="bg-muted/50 rounded-lg p-2.5 space-y-1.5 border border-border">
               <div className="flex items-baseline gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground min-w-[85px]">Member ID:</span>
-                <span className="font-bold text-primary">{memberId}</span>
+                <span className="font-semibold text-muted-foreground min-w-[85px]">{uiText("Member ID:")}</span>
+                <span className="font-bold text-primary">{uiText(memberId)}</span>
               </div>
 
               <div className="flex items-baseline gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground min-w-[85px]">Full Name:</span>
-                <span className="font-semibold text-foreground">{memberName}</span>
+                <span className="font-semibold text-muted-foreground min-w-[85px]">{uiText("Full Name:")}</span>
+                <span className="font-semibold text-foreground">{uiText(memberName)}</span>
               </div>
 
               <div className="flex items-baseline gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground min-w-[85px]">Phone Number:</span>
-                <span className="font-semibold text-foreground">{phone}</span>
+                <span className="font-semibold text-muted-foreground min-w-[85px]">{uiText("Phone Number:")}</span>
+                <span className="font-semibold text-foreground">{uiText(phone)}</span>
               </div>
 
               <div className="flex items-baseline gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground min-w-[85px]">Zone:</span>
-                <span className="font-semibold text-foreground">{formatZoneName(zone)}</span>
+                <span className="font-semibold text-muted-foreground min-w-[85px]">{uiText("Zone:")}</span>
+                <span className="font-semibold text-foreground">{uiText(formatZoneName(zone))}</span>
               </div>
 
               <div className="flex items-baseline gap-2 text-xs">
-                <span className="font-semibold text-muted-foreground min-w-[85px]">Expires On:</span>
+                <span className="font-semibold text-muted-foreground min-w-[85px]">{uiText("Expires On:")}</span>
                 <span className="font-semibold text-destructive">
-                  {new Date(expiryDate).toLocaleDateString('en-GB')}
+                  {uiText(new Date(expiryDate).toLocaleDateString('en-GB'))}
                 </span>
               </div>
             </div>
@@ -325,8 +324,8 @@ export const DigitalMemberCard = ({
             {/* Payment Section */}
             <div className="bg-green-50 dark:bg-green-950/20 rounded-lg p-2.5 border border-green-200 dark:border-green-800">
               <div className="text-center space-y-0.5">
-                <div className="text-[10px] font-semibold text-muted-foreground">Amount Paid</div>
-                <div className="text-xl font-bold text-green-600 dark:text-green-500">AED {paymentAmount.toFixed(2)}</div>
+                <div className="text-[10px] font-semibold text-muted-foreground">{uiText("Amount Paid")}</div>
+                <div className="text-xl font-bold text-green-600 dark:text-green-500">{uiText("AED ")}{uiText(paymentAmount.toFixed(2))}</div>
               </div>
             </div>
 
@@ -341,7 +340,7 @@ export const DigitalMemberCard = ({
 
             {/* QR Code for Member Portal */}
             <div className="bg-white dark:bg-background p-2 rounded-lg flex flex-col items-center justify-center border border-border">
-              <p className="text-[8px] text-muted-foreground mb-1">Scan for Member Portal</p>
+              <p className="text-[8px] text-muted-foreground mb-1">{uiText("Scan for Member Portal")}</p>
               <QRCodeSVG
                 value={`${window.location.origin}/member-portal/${memberId}`}
                 size={60}
@@ -351,9 +350,7 @@ export const DigitalMemberCard = ({
 
           {/* Footer */}
           <div className="bg-muted/30 p-2 text-center border-t border-border">
-            <p className="text-[10px] text-muted-foreground font-medium">
-              Please present this card for access
-            </p>
+            <p className="text-[10px] text-muted-foreground font-medium">{uiText("Please present this card for access")}</p>
           </div>
         </div>
       </div>
@@ -370,8 +367,8 @@ export const DigitalMemberCard = ({
             <div className="absolute top-8 left-8">
               <Zap className="h-12 w-12 text-yellow-300 fill-yellow-300" />
             </div>
-            <h1 className="text-5xl font-bold tracking-wide mb-3">ASATHEER SPORTS ACADEMY</h1>
-            <p className="text-xl opacity-90 font-medium">MEMBER IDENTIFICATION CARD</p>
+            <h1 className="text-5xl font-bold tracking-wide mb-3">{uiText("ASATHEER SPORTS ACADEMY")}</h1>
+            <p className="text-xl opacity-90 font-medium">{uiText("MEMBER IDENTIFICATION CARD")}</p>
           </div>
 
           {/* Member Details Section */}
@@ -379,29 +376,29 @@ export const DigitalMemberCard = ({
             <div className="rounded-2xl p-10 space-y-6" style={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb' }}>
               <div className="grid grid-cols-1 gap-5">
                 <div className="flex items-baseline gap-4">
-                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>Member ID:</span>
-                  <span className="text-3xl font-bold" style={{ color: '#2563eb' }}>{memberId}</span>
+                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>{uiText("Member ID:")}</span>
+                  <span className="text-3xl font-bold" style={{ color: '#2563eb' }}>{uiText(memberId)}</span>
                 </div>
 
                 <div className="flex items-baseline gap-4">
-                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>Full Name:</span>
-                  <span className="text-3xl font-semibold" style={{ color: '#111827' }}>{memberName}</span>
+                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>{uiText("Full Name:")}</span>
+                  <span className="text-3xl font-semibold" style={{ color: '#111827' }}>{uiText(memberName)}</span>
                 </div>
 
                 <div className="flex items-baseline gap-4">
-                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>Phone Number:</span>
-                  <span className="text-3xl font-semibold" style={{ color: '#111827' }}>{phone}</span>
+                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>{uiText("Phone Number:")}</span>
+                  <span className="text-3xl font-semibold" style={{ color: '#111827' }}>{uiText(phone)}</span>
                 </div>
 
                 <div className="flex items-baseline gap-4">
-                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>Zone:</span>
-                  <span className="text-3xl font-semibold" style={{ color: '#111827' }}>{formatZoneName(zone)}</span>
+                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>{uiText("Zone:")}</span>
+                  <span className="text-3xl font-semibold" style={{ color: '#111827' }}>{uiText(formatZoneName(zone))}</span>
                 </div>
 
                 <div className="flex items-baseline gap-4">
-                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>Expires On:</span>
+                  <span className="text-2xl font-semibold min-w-[280px]" style={{ color: '#374151' }}>{uiText("Expires On:")}</span>
                   <span className="text-3xl font-semibold" style={{ color: '#dc2626' }}>
-                    {new Date(expiryDate).toLocaleDateString('en-GB')}
+                    {uiText(new Date(expiryDate).toLocaleDateString('en-GB'))}
                   </span>
                 </div>
               </div>
@@ -410,8 +407,8 @@ export const DigitalMemberCard = ({
             {/* Payment Section - Solid color */}
             <div className="rounded-2xl p-10" style={{ backgroundColor: '#d1fae5', border: '2px solid #86efac' }}>
               <div className="text-center space-y-3">
-                <div className="text-2xl font-semibold" style={{ color: '#374151' }}>Amount Paid</div>
-                <div className="text-6xl font-bold" style={{ color: '#16a34a' }}>AED {paymentAmount.toFixed(2)}</div>
+                <div className="text-2xl font-semibold" style={{ color: '#374151' }}>{uiText("Amount Paid")}</div>
+                <div className="text-6xl font-bold" style={{ color: '#16a34a' }}>{uiText("AED ")}{uiText(paymentAmount.toFixed(2))}</div>
               </div>
             </div>
 
@@ -423,9 +420,7 @@ export const DigitalMemberCard = ({
 
           {/* Footer */}
           <div className="p-8 text-center" style={{ backgroundColor: '#f3f4f6', borderTop: '2px solid #d1d5db' }}>
-            <p className="text-2xl font-medium" style={{ color: '#4b5563' }}>
-              Please present this card for access
-            </p>
+            <p className="text-2xl font-medium" style={{ color: '#4b5563' }}>{uiText("Please present this card for access")}</p>
           </div>
         </div>
       </div>

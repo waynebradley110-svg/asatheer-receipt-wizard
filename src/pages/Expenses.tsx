@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { getGenericError } from "@/lib/errorUtils";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +19,7 @@ import * as XLSX from 'xlsx';
 import { cn } from "@/lib/utils";
 
 const Expenses = () => {
+  const { t: uiText } = useTranslation();
   const [expenses, setExpenses] = useState<any[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -46,7 +49,7 @@ const Expenses = () => {
       .order("expense_date", { ascending: false });
 
     if (error) {
-      toast.error("Error fetching expenses");
+      toast.error(uiText("Error fetching expenses"));
     } else {
       setExpenses(data || []);
       calculateStats(data || []);
@@ -84,7 +87,7 @@ const Expenses = () => {
           .eq("id", editingExpense.id);
 
         if (error) throw error;
-        toast.success("Expense updated successfully!");
+        toast.success(uiText("Expense updated successfully!"));
       } else {
         // Insert new expense
         const { error } = await supabase
@@ -98,14 +101,14 @@ const Expenses = () => {
           }]);
 
         if (error) throw error;
-        toast.success("Expense added successfully!");
+        toast.success(uiText("Expense added successfully!"));
       }
 
       setDialogOpen(false);
       resetForm();
       fetchExpenses();
     } catch (error: any) {
-      toast.error(getGenericError(error, editingExpense ? "Error updating expense" : "Error adding expense"));
+      toast.error(uiText(getGenericError(error, editingExpense ? "Error updating expense" : "Error adding expense")));
     } finally {
       setLoading(false);
     }
@@ -134,12 +137,12 @@ const Expenses = () => {
 
       if (error) throw error;
 
-      toast.success("Expense deleted successfully!");
+      toast.success(uiText("Expense deleted successfully!"));
       setDeleteDialogOpen(false);
       setExpenseToDelete(null);
       fetchExpenses();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error deleting expense"));
+      toast.error(uiText(getGenericError(error, "Error deleting expense")));
     }
   };
 
@@ -214,7 +217,7 @@ const Expenses = () => {
 
     // Save file
     XLSX.writeFile(wb, filename);
-    toast.success("Expenses exported to Excel!");
+    toast.success(uiText("Expenses exported to Excel!"));
   };
 
   return (
@@ -226,65 +229,57 @@ const Expenses = () => {
               <Receipt className="h-8 w-8 text-destructive" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                Expenses Management
-              </h1>
-              <p className="text-muted-foreground text-lg mt-1">
-                Track business and owner expenses
-              </p>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("Expenses Management")}</h1>
+              <p className="text-muted-foreground text-lg mt-1">{uiText("Track business and owner expenses")}</p>
             </div>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" onClick={exportToExcel}>
-              <Download className="h-4 w-4 mr-2" />
-              Export to Excel
-            </Button>
+              <Download className="h-4 w-4 mr-2" />{uiText("Export to Excel")}</Button>
             <Dialog open={dialogOpen} onOpenChange={(open) => {
               setDialogOpen(open);
               if (!open) resetForm();
             }}>
               <DialogTrigger asChild>
                 <Button className="bg-accent hover:bg-accent/90">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Expense
-                </Button>
+                  <Plus className="h-4 w-4 mr-2" />{uiText("Add Expense")}</Button>
               </DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader>
-                <DialogTitle>{editingExpense ? "Edit Expense" : "Add New Expense"}</DialogTitle>
+                <DialogTitle>{uiText(editingExpense ? "Edit Expense" : "Add New Expense")}</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="category">Category *</Label>
+                  <Label htmlFor="category">{uiText("Category *")}</Label>
                   <Select
                     value={formData.category}
                     onValueChange={(value) => setFormData({ ...formData, category: value })}
                     required
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select category" />
+                      <SelectValue placeholder={uiText("Select category")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="business">Business Expense</SelectItem>
-                      <SelectItem value="owner">Owner Expense</SelectItem>
+                      <SelectItem value="business">{uiText("Business Expense")}</SelectItem>
+                      <SelectItem value="owner">{uiText("Owner Expense")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description">Description *</Label>
+                  <Label htmlFor="description">{uiText("Description *")}</Label>
                   <Input
                     id="description"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="E.g., Equipment purchase, Utilities, etc."
+                    placeholder={uiText("E.g., Equipment purchase, Utilities, etc.")}
                     required
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="amount">Amount (AED) *</Label>
+                    <Label htmlFor="amount">{uiText("Amount (AED) *")}</Label>
                     <Input
                       id="amount"
                       type="number"
@@ -295,7 +290,7 @@ const Expenses = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="expense_date">Expense Date *</Label>
+                    <Label htmlFor="expense_date">{uiText("Expense Date *")}</Label>
                     <Input
                       id="expense_date"
                       type="date"
@@ -307,18 +302,18 @@ const Expenses = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="notes">Notes</Label>
+                  <Label htmlFor="notes">{uiText("Notes")}</Label>
                   <Textarea
                     id="notes"
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     rows={3}
-                    placeholder="Additional details..."
+                    placeholder={uiText("Additional details...")}
                   />
                 </div>
 
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? (editingExpense ? "Updating..." : "Adding...") : (editingExpense ? "Update Expense" : "Add Expense")}
+                  {uiText(loading ? (editingExpense ? "Updating..." : "Adding...") : (editingExpense ? "Update Expense" : "Add Expense"))}
                 </Button>
               </form>
             </DialogContent>
@@ -330,28 +325,26 @@ const Expenses = () => {
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="border-l-4 border-l-destructive/30 stat-card-hover">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Business Expenses</CardTitle>
+            <CardTitle className="text-sm font-medium">{uiText("Business Expenses")}</CardTitle>
             <div className="p-2 rounded-lg bg-destructive/10">
               <TrendingDown className="h-5 w-5 text-destructive" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-destructive stat-number">
-              AED {stats.totalBusiness.toFixed(2)}
+            <div className="text-3xl font-bold text-destructive stat-number">{uiText("AED ")}{uiText(stats.totalBusiness.toFixed(2))}
             </div>
           </CardContent>
         </Card>
 
         <Card className="border-l-4 border-l-[hsl(var(--power))]/30 stat-card-hover">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Owner Expenses</CardTitle>
+            <CardTitle className="text-sm font-medium">{uiText("Owner Expenses")}</CardTitle>
             <div className="p-2 rounded-lg bg-[hsl(var(--power))]/10">
               <Wallet className="h-5 w-5 text-[hsl(var(--power))]" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-[hsl(var(--power))] stat-number">
-              AED {stats.totalOwner.toFixed(2)}
+            <div className="text-3xl font-bold text-[hsl(var(--power))] stat-number">{uiText("AED ")}{uiText(stats.totalOwner.toFixed(2))}
             </div>
           </CardContent>
         </Card>
@@ -362,32 +355,30 @@ const Expenses = () => {
           <CardTitle className="flex items-center gap-2">
             <div className="p-2 rounded-lg bg-primary/10">
               <Receipt className="h-5 w-5 text-primary" />
-            </div>
-            Expenses List
-          </CardTitle>
+            </div>{uiText("Expenses List")}</CardTitle>
         </CardHeader>
         <CardContent>
           {expenses.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <DollarSign className="h-12 w-12 mx-auto mb-4 opacity-20" />
-              <p>No expenses recorded yet</p>
+              <p>{uiText("No expenses recorded yet")}</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Notes</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{uiText("Date")}</TableHead>
+                  <TableHead>{uiText("Category")}</TableHead>
+                  <TableHead>{uiText("Description")}</TableHead>
+                  <TableHead className="text-right">{uiText("Amount")}</TableHead>
+                  <TableHead>{uiText("Notes")}</TableHead>
+                  <TableHead className="text-right">{uiText("Actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {expenses.map((expense) => (
                   <TableRow key={expense.id}>
-                    <TableCell>{new Date(expense.expense_date).toLocaleDateString()}</TableCell>
+                    <TableCell>{uiText(new Date(expense.expense_date).toLocaleDateString())}</TableCell>
                     <TableCell>
                       <Badge variant={expense.category === 'business' ? 'destructive' : 'secondary'}
                         className={cn(
@@ -396,12 +387,11 @@ const Expenses = () => {
                             : "bg-[hsl(var(--power))]/90 text-white"
                         )}
                       >
-                        {expense.category === 'business' ? 'Business' : 'Owner'}
+                        {uiText(expense.category === 'business' ? 'Business' : 'Owner')}
                       </Badge>
                     </TableCell>
                     <TableCell>{expense.description}</TableCell>
-                    <TableCell className="text-right font-medium">
-                      AED {Number(expense.amount).toFixed(2)}
+                    <TableCell className="text-right font-medium">{uiText("AED ")}{uiText(Number(expense.amount).toFixed(2))}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {expense.notes || '-'}
@@ -439,20 +429,15 @@ const Expenses = () => {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Expense?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Are you sure you want to delete this expense: "{expenseToDelete?.description}"?
-              This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{uiText("Delete Expense?")}</AlertDialogTitle>
+            <AlertDialogDescription>{uiText("Are you sure you want to delete this expense: \"")}{expenseToDelete?.description}{uiText("\"? This action cannot be undone.")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{uiText("Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
+            >{uiText("Delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
@@ -31,6 +33,7 @@ interface ZoneSummary {
 }
 
 const Reports = () => {
+  const { t: uiText } = useTranslation();
   const { toast } = useToast();
   const { isAdmin } = useAuth();
   const [stats, setStats] = useState({
@@ -495,12 +498,8 @@ const Reports = () => {
             <BarChart3 className="h-8 w-8 text-primary" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              Financial Reports
-            </h1>
-            <p className="text-muted-foreground text-lg mt-1">
-              View sales and payment reports across all zones
-            </p>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("Financial Reports")}</h1>
+            <p className="text-muted-foreground text-lg mt-1">{uiText("View sales and payment reports across all zones")}</p>
           </div>
         </div>
       </div>
@@ -511,22 +510,18 @@ const Reports = () => {
             <Button
               variant={reportType === "daily" ? "default" : "outline"}
               onClick={() => setReportType("daily")}
-            >
-              Daily Report
-            </Button>
+            >{uiText("Daily Report")}</Button>
             <Button
               variant={reportType === "monthly" ? "default" : "outline"}
               onClick={() => setReportType("monthly")}
-            >
-              Monthly Report
-            </Button>
+            >{uiText("Monthly Report")}</Button>
           </div>
 
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className={cn("justify-start text-left font-normal")}>
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
+                {uiText(selectedDate ? format(selectedDate, "PPP") : "Pick a date")}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
@@ -541,16 +536,14 @@ const Reports = () => {
 
           <div className="ml-auto flex gap-2">
             <Button onClick={handlePrint} variant="outline">
-              <Printer className="mr-2 h-4 w-4" />
-              Print Report
-            </Button>
+              <Printer className="mr-2 h-4 w-4" />{uiText("Print Report")}</Button>
             <Button onClick={handleDownloadPdf} disabled={isDownloadingPdf}>
-              {isDownloadingPdf ? (
+              {uiText(isDownloadingPdf ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <Download className="mr-2 h-4 w-4" />
-              )}
-              {isDownloadingPdf ? "Generating..." : "Download PDF"}
+              ))}
+              {uiText(isDownloadingPdf ? "Generating..." : "Download PDF")}
             </Button>
           </div>
         </div>
@@ -558,53 +551,47 @@ const Reports = () => {
         {/* Date Range Indicator */}
         <Alert>
           <CalendarIcon className="h-4 w-4" />
-          <AlertDescription>
-            Viewing {reportType === "daily" ? "Daily" : "Monthly"} Report for:{" "}
-            <strong>{format(dateRange.start, "MMM dd, yyyy")}</strong>
-            {reportType === "monthly" && (
-              <> to <strong>{format(dateRange.end, "MMM dd, yyyy")}</strong></>
-            )}
-            {!hasData && (
-              <span className="block mt-1 text-amber-600 dark:text-amber-500">
-                ⚠️ No sales records found for this period. Data is available from October 22, 2025 onwards.
-              </span>
-            )}
+          <AlertDescription>{uiText("Viewing ")}{uiText(reportType === "daily" ? "Daily" : "Monthly")}{uiText(" Report for:")}{uiText(" ")}
+            <strong>{uiText(format(dateRange.start, "MMM dd, yyyy"))}</strong>
+            {uiText(reportType === "monthly" && (
+              <>{uiText(" to ")}<strong>{uiText(format(dateRange.end, "MMM dd, yyyy"))}</strong></>
+            ))}
+            {uiText(!hasData && (
+              <span className="block mt-1 text-amber-600 dark:text-amber-500">{uiText("⚠️ No sales records found for this period. Data is available from October 22, 2025 onwards.")}</span>
+            ))}
           </AlertDescription>
         </Alert>
 
         <div className="grid gap-4 md:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Cash Payments</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText("Cash Payments")}</CardTitle>
               <DollarSign className="h-5 w-5 text-green-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">
-                AED {stats.totalCash.toFixed(2)}
+              <div className="text-2xl font-bold text-green-600">{uiText("AED ")}{uiText(stats.totalCash.toFixed(2))}
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Card Payments</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText("Card Payments")}</CardTitle>
               <DollarSign className="h-5 w-5 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-primary">
-                AED {stats.totalCard.toFixed(2)}
+              <div className="text-2xl font-bold text-primary">{uiText("AED ")}{uiText(stats.totalCard.toFixed(2))}
               </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Online Payments</CardTitle>
+              <CardTitle className="text-sm font-medium">{uiText("Online Payments")}</CardTitle>
               <DollarSign className="h-5 w-5 text-accent" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-accent">
-                AED {stats.totalOnline.toFixed(2)}
+              <div className="text-2xl font-bold text-accent">{uiText("AED ")}{uiText(stats.totalOnline.toFixed(2))}
               </div>
             </CardContent>
           </Card>
@@ -612,11 +599,10 @@ const Reports = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Total Revenue</CardTitle>
+            <CardTitle>{uiText("Total Revenue")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold">
-              AED {(stats.totalCash + stats.totalCard + stats.totalOnline).toFixed(2)}
+            <div className="text-4xl font-bold">{uiText("AED ")}{uiText((stats.totalCash + stats.totalCard + stats.totalOnline).toFixed(2))}
             </div>
           </CardContent>
         </Card>
@@ -626,56 +612,52 @@ const Reports = () => {
       {showPrintPreview && createPortal(
         <div className="fixed inset-0 z-[99999] bg-white overflow-auto print-root">
           <div className="no-print sticky top-0 bg-white border-b p-4 flex justify-between items-center gap-4 flex-wrap">
-            <span className="font-semibold">Print Preview</span>
+            <span className="font-semibold">{uiText("Print Preview")}</span>
             
             {/* Admin-only editing controls */}
-            {isAdmin && (
+            {uiText(isAdmin && (
               <div className="flex items-center gap-2">
                 <Badge variant="secondary" className="bg-primary/10 text-primary">
-                  <Edit className="h-3 w-3 mr-1" />
-                  Admin Edit Mode
-                </Badge>
+                  <Edit className="h-3 w-3 mr-1" />{uiText("Admin Edit Mode")}</Badge>
               </div>
-            )}
+            ))}
             
             <div className="flex gap-2">
               <Button 
                 onClick={downloadPdf} 
                 disabled={isDownloadingPdf}
               >
-                {isDownloadingPdf ? (
+                {uiText(isDownloadingPdf ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <Download className="mr-2 h-4 w-4" />
-                )}
-                {isDownloadingPdf ? "Generating..." : "Download PDF"}
+                ))}
+                {uiText(isDownloadingPdf ? "Generating..." : "Download PDF")}
               </Button>
-              <Button variant="outline" onClick={() => setShowPrintPreview(false)}>
-                Close Preview
-              </Button>
+              <Button variant="outline" onClick={() => setShowPrintPreview(false)}>{uiText("Close Preview")}</Button>
             </div>
           </div>
           
           {/* Admin Edit Panel */}
           {isAdmin && (
             <div className="no-print bg-muted/50 border-b p-4 space-y-4">
-              <h3 className="font-semibold text-sm">Report Adjustments (Admin Only)</h3>
+              <h3 className="font-semibold text-sm">{uiText("Report Adjustments (Admin Only)")}</h3>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="headerNotes">Header Notes</Label>
+                  <Label htmlFor="headerNotes">{uiText("Header Notes")}</Label>
                   <Textarea 
                     id="headerNotes"
-                    placeholder="Add notes to appear at the top of the report..."
+                    placeholder={uiText("Add notes to appear at the top of the report...")}
                     value={headerNotes}
                     onChange={(e) => setHeaderNotes(e.target.value)}
                     className="h-20"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="footerNotes">Footer Notes</Label>
+                  <Label htmlFor="footerNotes">{uiText("Footer Notes")}</Label>
                   <Textarea 
                     id="footerNotes"
-                    placeholder="Add notes to appear at the bottom of the report..."
+                    placeholder={uiText("Add notes to appear at the bottom of the report...")}
                     value={footerNotes}
                     onChange={(e) => setFooterNotes(e.target.value)}
                     className="h-20"
@@ -684,20 +666,20 @@ const Reports = () => {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="adjustmentAmount">Adjustment Amount (AED)</Label>
+                  <Label htmlFor="adjustmentAmount">{uiText("Adjustment Amount (AED)")}</Label>
                   <Input 
                     id="adjustmentAmount"
                     type="number"
-                    placeholder="0.00"
+                    placeholder={uiText("0.00")}
                     value={adjustmentAmount || ""}
                     onChange={(e) => setAdjustmentAmount(parseFloat(e.target.value) || 0)}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="adjustmentReason">Adjustment Reason</Label>
+                  <Label htmlFor="adjustmentReason">{uiText("Adjustment Reason")}</Label>
                   <Input 
                     id="adjustmentReason"
-                    placeholder="e.g., Refund, Correction, etc."
+                    placeholder={uiText("e.g., Refund, Correction, etc.")}
                     value={adjustmentReason}
                     onChange={(e) => setAdjustmentReason(e.target.value)}
                   />

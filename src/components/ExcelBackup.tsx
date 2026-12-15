@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -5,6 +7,7 @@ import { Download, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export function ExcelBackup() {
+  const { t: uiText } = useTranslation();
   const [isExporting, setIsExporting] = useState(false);
 
   const exportToExcel = async () => {
@@ -91,10 +94,10 @@ export function ExcelBackup() {
       // Download file
       XLSX.writeFile(wb, filename);
 
-      toast.success("Backup exported successfully!");
+      toast.success(uiText("Backup exported successfully!"));
     } catch (error) {
       console.error("Export error:", error);
-      toast.error("Failed to export backup. Please try again.");
+      toast.error(uiText("Failed to export backup. Please try again."));
     } finally {
       setIsExporting(false);
     }
@@ -103,11 +106,8 @@ export function ExcelBackup() {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="text-lg font-semibold mb-2">Excel Backup</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Export all member data, services, payments, and attendance records to Excel format.
-          This creates a complete backup of your system data.
-        </p>
+        <h3 className="text-lg font-semibold mb-2">{uiText("Excel Backup")}</h3>
+        <p className="text-sm text-muted-foreground mb-4">{uiText("Export all member data, services, payments, and attendance records to Excel format. This creates a complete backup of your system data.")}</p>
       </div>
 
       <Button 
@@ -115,26 +115,22 @@ export function ExcelBackup() {
         disabled={isExporting}
         className="gap-2"
       >
-        {isExporting ? (
+        {uiText(isExporting ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Exporting...
-          </>
+            <Loader2 className="h-4 w-4 animate-spin" />{uiText("Exporting...")}</>
         ) : (
           <>
-            <Download className="h-4 w-4" />
-            Export to Excel
-          </>
-        )}
+            <Download className="h-4 w-4" />{uiText("Export to Excel")}</>
+        ))}
       </Button>
 
       <div className="mt-4 p-4 bg-muted/50 rounded-lg">
-        <h4 className="font-medium mb-2">Backup includes:</h4>
+        <h4 className="font-medium mb-2">{uiText("Backup includes:")}</h4>
         <ul className="text-sm text-muted-foreground space-y-1">
-          <li>• All member information and contact details</li>
-          <li>• Active and expired service subscriptions</li>
-          <li>• Complete payment history and receipts</li>
-          <li>• Attendance logs and check-in records</li>
+          <li>{uiText("• All member information and contact details")}</li>
+          <li>{uiText("• Active and expired service subscriptions")}</li>
+          <li>{uiText("• Complete payment history and receipts")}</li>
+          <li>{uiText("• Attendance logs and check-in records")}</li>
         </ul>
       </div>
     </div>

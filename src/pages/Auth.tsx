@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { getGenericError } from "@/lib/errorUtils";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -9,8 +11,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Dumbbell, ArrowLeft } from "lucide-react";
+import { LanguageToggle } from "@/i18n/LanguageToggle";
 
 const Auth = () => {
+  const { t: uiText } = useTranslation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,9 +46,9 @@ const Auth = () => {
     });
 
     if (error) {
-      toast.error(getGenericError(error));
+      toast.error(uiText(getGenericError(error)));
     } else {
-      toast.success("Account created successfully!");
+      toast.success(uiText("Account created successfully!"));
     }
     setLoading(false);
   };
@@ -59,9 +63,9 @@ const Auth = () => {
     });
 
     if (error) {
-      toast.error(getGenericError(error));
+      toast.error(uiText(getGenericError(error)));
     } else {
-      toast.success("Signed in successfully!");
+      toast.success(uiText("Signed in successfully!"));
     }
     setLoading(false);
   };
@@ -75,9 +79,9 @@ const Auth = () => {
     });
 
     if (error) {
-      toast.error(getGenericError(error));
+      toast.error(uiText(getGenericError(error)));
     } else {
-      toast.success("Password reset link sent to your email!");
+      toast.success(uiText("Password reset link sent to your email!"));
       setShowForgotPassword(false);
     }
     setLoading(false);
@@ -86,6 +90,7 @@ const Auth = () => {
   if (showForgotPassword) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-accent/10 p-4">
+        <div className="fixed top-4 end-4"><LanguageToggle /></div>
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <Button
@@ -94,32 +99,30 @@ const Auth = () => {
               className="absolute left-4 top-4"
               onClick={() => setShowForgotPassword(false)}
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back
-            </Button>
+              <ArrowLeft className="h-4 w-4 mr-2" />{uiText("Back")}</Button>
             <div className="flex justify-center mb-4">
               <div className="bg-primary text-primary-foreground p-3 rounded-full">
                 <Dumbbell className="h-8 w-8" />
               </div>
             </div>
-            <CardTitle className="text-2xl">Reset Password</CardTitle>
-            <CardDescription>Enter your email to receive a reset link</CardDescription>
+            <CardTitle className="text-2xl">{uiText("Reset Password")}</CardTitle>
+            <CardDescription>{uiText("Enter your email to receive a reset link")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleForgotPassword} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="reset-email">Email</Label>
+                <Label htmlFor="reset-email">{uiText("Email")}</Label>
                 <Input
                   id="reset-email"
                   type="email"
-                  placeholder="admin@asatheer.com"
+                  placeholder={uiText("admin@asatheer.com")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Sending..." : "Send Reset Link"}
+                {uiText(loading ? "Sending..." : "Send Reset Link")}
               </Button>
             </form>
           </CardContent>
@@ -130,6 +133,7 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 to-accent/10 p-4">
+      <div className="fixed top-4 end-4"><LanguageToggle /></div>
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -137,31 +141,31 @@ const Auth = () => {
               <Dumbbell className="h-8 w-8" />
             </div>
           </div>
-          <CardTitle className="text-2xl">Asatheer Sports Academy</CardTitle>
-          <CardDescription>Dashboard Login</CardDescription>
+          <CardTitle className="text-2xl">{uiText("Asatheer Sports Academy")}</CardTitle>
+          <CardDescription>{uiText("Dashboard Login")}</CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="signin">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="signin">Sign In</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsTrigger value="signin">{uiText("Sign In")}</TabsTrigger>
+              <TabsTrigger value="signup">{uiText("Sign Up")}</TabsTrigger>
             </TabsList>
             
             <TabsContent value="signin">
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signin-email">Email</Label>
+                  <Label htmlFor="signin-email">{uiText("Email")}</Label>
                   <Input
                     id="signin-email"
                     type="email"
-                    placeholder="admin@asatheer.com"
+                    placeholder={uiText("admin@asatheer.com")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signin-password">Password</Label>
+                  <Label htmlFor="signin-password">{uiText("Password")}</Label>
                   <Input
                     id="signin-password"
                     type="password"
@@ -171,34 +175,32 @@ const Auth = () => {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Signing in..." : "Sign In"}
+                  {uiText(loading ? "Signing in..." : "Sign In")}
                 </Button>
                 <Button
                   type="button"
                   variant="link"
                   className="w-full"
                   onClick={() => setShowForgotPassword(true)}
-                >
-                  Forgot Password?
-                </Button>
+                >{uiText("Forgot Password?")}</Button>
               </form>
             </TabsContent>
             
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email">Email</Label>
+                  <Label htmlFor="signup-email">{uiText("Email")}</Label>
                   <Input
                     id="signup-email"
                     type="email"
-                    placeholder="admin@asatheer.com"
+                    placeholder={uiText("admin@asatheer.com")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="signup-password">Password</Label>
+                  <Label htmlFor="signup-password">{uiText("Password")}</Label>
                   <Input
                     id="signup-password"
                     type="password"
@@ -209,7 +211,7 @@ const Auth = () => {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Creating account..." : "Create Account"}
+                  {uiText(loading ? "Creating account..." : "Create Account")}
                 </Button>
               </form>
             </TabsContent>

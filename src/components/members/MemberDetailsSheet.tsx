@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -164,6 +166,7 @@ export function MemberDetailsSheet({
   onDelete,
   isAdmin
 }: MemberDetailsSheetProps) {
+  const { t: uiText } = useTranslation();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [editPaymentOpen, setEditPaymentOpen] = useState(false);
 
@@ -206,49 +209,40 @@ export function MemberDetailsSheet({
                   : "bg-accent/90"
               )}
             >
-              {isExpired ? (
+              {uiText(isExpired ? (
                 <>
-                  <UserX className="h-3.5 w-3.5 mr-1" />
-                  Expired
-                </>
+                  <UserX className="h-3.5 w-3.5 mr-1" />{uiText("Expired")}</>
               ) : isFrozen ? (
                 <>
-                  <Snowflake className="h-3.5 w-3.5 mr-1" />
-                  Frozen
-                </>
+                  <Snowflake className="h-3.5 w-3.5 mr-1" />{uiText("Frozen")}</>
               ) : (
                 <>
-                  <UserCheck className="h-3.5 w-3.5 mr-1" />
-                  Active
-                </>
-              )}
+                  <UserCheck className="h-3.5 w-3.5 mr-1" />{uiText("Active")}</>
+              ))}
             </Badge>
           </div>
           <SheetDescription className="font-mono text-sm">
             {member.member_id}
           </SheetDescription>
-          {isCurrentlyVip(member) && (
-            <p className="text-xs font-medium" style={{ color: "hsl(var(--vip-foreground))" }}>
-              VIP active{vipExpiresAt(member) ? ` until ${format(vipExpiresAt(member)!, "dd/MM/yyyy")}` : ""}
-              {vipDaysRemaining(member) !== null ? ` (${vipDaysRemaining(member)}d left)` : ""}
+          {uiText(isCurrentlyVip(member) && (
+            <p className="text-xs font-medium" style={{ color: "hsl(var(--vip-foreground))" }}>{uiText("VIP active")}{uiText(vipExpiresAt(member) ? ` until ${format(vipExpiresAt(member)!, "dd/MM/yyyy")}` : "")}
+              {uiText(vipDaysRemaining(member) !== null ? ` (${vipDaysRemaining(member)}d left)` : "")}
             </p>
-          )}
+          ))}
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
           {/* Section 1: Personal Info */}
           <div className="space-y-3">
             <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-              <User className="h-4 w-4" />
-              Personal Information
-            </h4>
+              <User className="h-4 w-4" />{uiText("Personal Information")}</h4>
             <div className="bg-muted/30 rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Member ID</span>
+                <span className="text-sm text-muted-foreground">{uiText("Member ID")}</span>
                 <span className="font-mono font-medium">{member.member_id}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Phone</span>
+                <span className="text-sm text-muted-foreground">{uiText("Phone")}</span>
                 <a 
                   href={`tel:${member.phone_number}`} 
                   className="font-medium text-primary hover:underline flex items-center gap-1"
@@ -258,20 +252,20 @@ export function MemberDetailsSheet({
                 </a>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Gender</span>
-                <span className="font-medium capitalize">{member.gender}</span>
+                <span className="text-sm text-muted-foreground">{uiText("Gender")}</span>
+                <span className="font-medium capitalize">{uiText(member.gender)}</span>
               </div>
-              {member.date_of_birth && (
+              {uiText(member.date_of_birth && (
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Date of Birth</span>
+                  <span className="text-sm text-muted-foreground">{uiText("Date of Birth")}</span>
                   <span className="font-medium">
-                    {format(new Date(member.date_of_birth), 'dd/MM/yyyy')}
+                    {uiText(format(new Date(member.date_of_birth), 'dd/MM/yyyy'))}
                   </span>
                 </div>
-              )}
+              ))}
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Barcode</span>
-                <span className="font-mono text-xs">{member.barcode}</span>
+                <span className="text-sm text-muted-foreground">{uiText("Barcode")}</span>
+                <span className="font-mono text-xs">{uiText(member.barcode)}</span>
               </div>
             </div>
           </div>
@@ -281,9 +275,7 @@ export function MemberDetailsSheet({
           {/* Section 2: Active Membership Services */}
           <div className="space-y-3">
             <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-              <Dumbbell className="h-4 w-4" />
-              Active Memberships
-            </h4>
+              <Dumbbell className="h-4 w-4" />{uiText("Active Memberships")}</h4>
             
             {activeServices.length > 0 ? (
               <div className="space-y-2">
@@ -304,26 +296,25 @@ export function MemberDetailsSheet({
                       )}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-semibold">{getZoneLabel(service.zone)}</span>
+                        <span className="font-semibold">{uiText(getZoneLabel(service.zone))}</span>
                         <Badge 
                           variant="outline"
                           className={cn("text-xs", serviceStatus.color)}
                         >
-                          {serviceStatus.label}
+                          {uiText(serviceStatus.label)}
                         </Badge>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" />
-                          <span>Start: {format(new Date(service.start_date), 'dd/MM/yy')}</span>
+                          <span>{uiText("Start: ")}{uiText(format(new Date(service.start_date), 'dd/MM/yy'))}</span>
                         </div>
                         <div className="flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" />
-                          <span>End: {format(new Date(service.expiry_date), 'dd/MM/yy')}</span>
+                          <span>{uiText("End: ")}{uiText(format(new Date(service.expiry_date), 'dd/MM/yy'))}</span>
                         </div>
                       </div>
-                      <div className="mt-1 text-xs text-muted-foreground">
-                        Plan: {getPlanLabel(service.subscription_plan)}
+                      <div className="mt-1 text-xs text-muted-foreground">{uiText("Plan: ")}{uiText(getPlanLabel(service.subscription_plan))}
                         {service.coach_name && ` • Coach: ${service.coach_name}`}
                       </div>
                     </div>
@@ -333,7 +324,7 @@ export function MemberDetailsSheet({
             ) : (
               <div className="text-center py-6 text-muted-foreground bg-muted/30 rounded-lg">
                 <Dumbbell className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No active services</p>
+                <p className="text-sm">{uiText("No active services")}</p>
               </div>
             )}
           </div>
@@ -347,9 +338,7 @@ export function MemberDetailsSheet({
                   className="w-full justify-between p-0 h-auto hover:bg-transparent"
                 >
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-                    <History className="h-4 w-4" />
-                    Membership History ({historicalServices.length})
-                  </h4>
+                    <History className="h-4 w-4" />{uiText("Membership History (")}{uiText(historicalServices.length)}{uiText(")")}</h4>
                   <ChevronDown className={cn(
                     "h-4 w-4 text-muted-foreground transition-transform",
                     historyOpen && "rotate-180"
@@ -363,16 +352,14 @@ export function MemberDetailsSheet({
                     className="rounded-lg border border-muted bg-muted/20 p-3"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-medium text-muted-foreground">{getZoneLabel(service.zone)}</span>
-                      <Badge variant="outline" className="text-xs bg-muted/50 text-muted-foreground">
-                        Ended
-                      </Badge>
+                      <span className="font-medium text-muted-foreground">{uiText(getZoneLabel(service.zone))}</span>
+                      <Badge variant="outline" className="text-xs bg-muted/50 text-muted-foreground">{uiText("Ended")}</Badge>
                     </div>
                     <div className="text-sm text-muted-foreground">
-                      {format(new Date(service.start_date), 'dd/MM/yy')} - {format(new Date(service.expiry_date), 'dd/MM/yy')}
+                      {uiText(format(new Date(service.start_date), 'dd/MM/yy'))}{uiText(" - ")}{uiText(format(new Date(service.expiry_date), 'dd/MM/yy'))}
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground/70">
-                      {getPlanLabel(service.subscription_plan)}
+                      {uiText(getPlanLabel(service.subscription_plan))}
                       {service.coach_name && ` • Coach: ${service.coach_name}`}
                     </div>
                   </div>
@@ -385,9 +372,7 @@ export function MemberDetailsSheet({
 
           {/* Section 3: Actions */}
           <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-              Actions
-            </h4>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{uiText("Actions")}</h4>
             
             <div className="grid grid-cols-2 gap-2">
               <Button 
@@ -397,9 +382,7 @@ export function MemberDetailsSheet({
                   onRenew(member);
                 }}
               >
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Renew
-              </Button>
+                <RefreshCw className="h-4 w-4 mr-2" />{uiText("Renew")}</Button>
               
               <Button 
                 variant="outline"
@@ -408,9 +391,7 @@ export function MemberDetailsSheet({
                   onAddService(member);
                 }}
               >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Service
-              </Button>
+                <Plus className="h-4 w-4 mr-2" />{uiText("Add Service")}</Button>
               
               <Button 
                 variant="outline"
@@ -419,9 +400,7 @@ export function MemberDetailsSheet({
                   onViewCard(member);
                 }}
               >
-                <CreditCard className="h-4 w-4 mr-2" />
-                View Card
-              </Button>
+                <CreditCard className="h-4 w-4 mr-2" />{uiText("View Card")}</Button>
               
               <WhatsAppButton
                 phoneNumber={member.phone_number}
@@ -429,15 +408,13 @@ export function MemberDetailsSheet({
                 variant="outline"
               />
               
-              {isAdmin && (
+              {uiText(isAdmin && (
                 <Button 
                   variant="outline"
                   onClick={() => setEditPaymentOpen(true)}
                 >
-                  <Receipt className="h-4 w-4 mr-2" />
-                  Edit Payment
-                </Button>
-              )}
+                  <Receipt className="h-4 w-4 mr-2" />{uiText("Edit Payment")}</Button>
+              ))}
               
               <Button 
                 variant="ghost"
@@ -446,36 +423,28 @@ export function MemberDetailsSheet({
                   onEdit(member);
                 }}
               >
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Info
-              </Button>
+                <Edit className="h-4 w-4 mr-2" />{uiText("Edit Info")}</Button>
               
               {isAdmin && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant="ghost" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Delete
-                    </Button>
+                      <Trash2 className="h-4 w-4 mr-2" />{uiText("Delete")}</Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete Member</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Are you sure you want to delete {member.full_name}? This action cannot be undone and will remove all associated data.
-                      </AlertDialogDescription>
+                      <AlertDialogTitle>{uiText("Delete Member")}</AlertDialogTitle>
+                      <AlertDialogDescription>{uiText("Are you sure you want to delete ")}{member.full_name}{uiText("? This action cannot be undone and will remove all associated data.")}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{uiText("Cancel")}</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => {
                           onOpenChange(false);
                           onDelete(member.id);
                         }}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        Delete
-                      </AlertDialogAction>
+                      >{uiText("Delete")}</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
@@ -488,9 +457,7 @@ export function MemberDetailsSheet({
             <>
               <Separator />
               <div className="space-y-2">
-                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                  Notes
-                </h4>
+                <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{uiText("Notes")}</h4>
                 <p className="text-sm text-muted-foreground bg-muted/30 rounded-lg p-3">
                   {member.notes}
                 </p>

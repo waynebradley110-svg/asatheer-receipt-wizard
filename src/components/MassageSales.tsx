@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ interface MassageSale {
 }
 
 export const MassageSales = () => {
+  const { t: uiText } = useTranslation();
   const { user, roles } = useAuth();
   const [loading, setLoading] = useState(false);
   const [sales, setSales] = useState<MassageSale[]>([]);
@@ -57,7 +60,7 @@ export const MassageSales = () => {
 
     if (error) {
       console.error("[MASSAGE SALES] Error fetching sales:", error);
-      toast.error("Failed to load massage sales");
+      toast.error(uiText("Failed to load massage sales"));
       return;
     }
 
@@ -89,13 +92,13 @@ export const MassageSales = () => {
     const totalAmount = cashAmount + cardAmount;
 
     if (totalAmount <= 0) {
-      toast.error("Please enter at least a cash or card amount");
+      toast.error(uiText("Please enter at least a cash or card amount"));
       setLoading(false);
       return;
     }
 
     if (!formData.customer_name.trim()) {
-      toast.error("Please enter customer name");
+      toast.error(uiText("Please enter customer name"));
       setLoading(false);
       return;
     }
@@ -117,13 +120,13 @@ export const MassageSales = () => {
 
     if (error) {
       console.error("[MASSAGE SALES] Error recording sale:", error);
-      toast.error("Failed to record massage sale");
+      toast.error(uiText("Failed to record massage sale"));
       setLoading(false);
       return;
     }
 
     console.log("[MASSAGE SALES] Sale recorded successfully");
-    toast.success("Massage sale recorded successfully!");
+    toast.success(uiText("Massage sale recorded successfully!"));
 
     setFormData({
       ...formData,
@@ -139,7 +142,7 @@ export const MassageSales = () => {
 
   const handleDelete = async (id: string) => {
     if (!roles?.includes("admin")) {
-      toast.error("Only admins can delete sales");
+      toast.error(uiText("Only admins can delete sales"));
       return;
     }
 
@@ -151,11 +154,11 @@ export const MassageSales = () => {
 
     if (error) {
       console.error("[MASSAGE SALES] Error deleting sale:", error);
-      toast.error("Failed to delete sale");
+      toast.error(uiText("Failed to delete sale"));
       return;
     }
 
-    toast.success("Sale deleted successfully");
+    toast.success(uiText("Sale deleted successfully"));
     fetchSales();
   };
 
@@ -168,15 +171,13 @@ export const MassageSales = () => {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-purple-600" />
-            Record Massage Sale
-          </CardTitle>
+            <Sparkles className="h-5 w-5 text-purple-600" />{uiText("Record Massage Sale")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="sale_date">Date</Label>
+                <Label htmlFor="sale_date">{uiText("Date")}</Label>
                 <Input
                   id="sale_date"
                   type="date"
@@ -189,20 +190,20 @@ export const MassageSales = () => {
               </div>
 
               <div>
-                <Label htmlFor="customer_name">Customer Name *</Label>
+                <Label htmlFor="customer_name">{uiText("Customer Name *")}</Label>
                 <Input
                   id="customer_name"
                   value={formData.customer_name}
                   onChange={(e) =>
                     setFormData({ ...formData, customer_name: e.target.value })
                   }
-                  placeholder="Enter customer name"
+                  placeholder={uiText("Enter customer name")}
                   required
                 />
               </div>
 
               <div>
-                <Label htmlFor="cash_amount">Cash Amount (AED)</Label>
+                <Label htmlFor="cash_amount">{uiText("Cash Amount (AED)")}</Label>
                 <Input
                   id="cash_amount"
                   type="number"
@@ -212,12 +213,12 @@ export const MassageSales = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, cash_amount: e.target.value })
                   }
-                  placeholder="0.00"
+                  placeholder={uiText("0.00")}
                 />
               </div>
 
               <div>
-                <Label htmlFor="card_amount">Card Amount (AED)</Label>
+                <Label htmlFor="card_amount">{uiText("Card Amount (AED)")}</Label>
                 <Input
                   id="card_amount"
                   type="number"
@@ -227,45 +228,44 @@ export const MassageSales = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, card_amount: e.target.value })
                   }
-                  placeholder="0.00"
+                  placeholder={uiText("0.00")}
                 />
               </div>
 
               <div>
-                <Label>Total Amount</Label>
+                <Label>{uiText("Total Amount")}</Label>
                 <div className="text-2xl font-bold text-purple-600">
-                  {totalAmount.toFixed(2)} AED
-                </div>
+                  {uiText(totalAmount.toFixed(2))}{uiText(" AED")}</div>
               </div>
 
               <div>
-                <Label htmlFor="cashier_name">Cashier Name</Label>
+                <Label htmlFor="cashier_name">{uiText("Cashier Name")}</Label>
                 <Input
                   id="cashier_name"
                   value={formData.cashier_name}
                   onChange={(e) =>
                     setFormData({ ...formData, cashier_name: e.target.value })
                   }
-                  placeholder="Optional"
+                  placeholder={uiText("Optional")}
                 />
               </div>
 
               <div className="md:col-span-2">
-                <Label htmlFor="notes">Notes</Label>
+                <Label htmlFor="notes">{uiText("Notes")}</Label>
                 <Textarea
                   id="notes"
                   value={formData.notes}
                   onChange={(e) =>
                     setFormData({ ...formData, notes: e.target.value })
                   }
-                  placeholder="Optional notes"
+                  placeholder={uiText("Optional notes")}
                   rows={2}
                 />
               </div>
             </div>
 
             <Button type="submit" disabled={loading} className="w-full">
-              {loading ? "Recording..." : "Record Sale"}
+              {uiText(loading ? "Recording..." : "Record Sale")}
             </Button>
           </form>
         </CardContent>
@@ -273,30 +273,30 @@ export const MassageSales = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Daily Summary - {format(new Date(formData.sale_date), "MMM dd, yyyy")}</CardTitle>
+          <CardTitle>{uiText("Daily Summary - ")}{uiText(format(new Date(formData.sale_date), "MMM dd, yyyy"))}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <p className="text-sm text-muted-foreground">Total Sales</p>
-              <p className="text-2xl font-bold">{dailyTotals.count}</p>
+              <p className="text-sm text-muted-foreground">{uiText("Total Sales")}</p>
+              <p className="text-2xl font-bold">{uiText(dailyTotals.count)}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Cash</p>
+              <p className="text-sm text-muted-foreground">{uiText("Cash")}</p>
               <p className="text-2xl font-bold text-green-600">
-                {dailyTotals.cash.toFixed(2)}
+                {uiText(dailyTotals.cash.toFixed(2))}
               </p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Card</p>
+              <p className="text-sm text-muted-foreground">{uiText("Card")}</p>
               <p className="text-2xl font-bold text-blue-600">
-                {dailyTotals.card.toFixed(2)}
+                {uiText(dailyTotals.card.toFixed(2))}
               </p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total</p>
+              <p className="text-sm text-muted-foreground">{uiText("Total")}</p>
               <p className="text-2xl font-bold text-purple-600">
-                {dailyTotals.total.toFixed(2)}
+                {uiText(dailyTotals.total.toFixed(2))}
               </p>
             </div>
           </div>
@@ -305,41 +305,39 @@ export const MassageSales = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent Sales</CardTitle>
+          <CardTitle>{uiText("Recent Sales")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b">
-                  <th className="text-left p-2">Time</th>
-                  <th className="text-left p-2">Customer</th>
-                  <th className="text-right p-2">Cash</th>
-                  <th className="text-right p-2">Card</th>
-                  <th className="text-right p-2">Total</th>
-                  <th className="text-left p-2">Cashier</th>
-                  {roles?.includes("admin") && (
-                    <th className="text-center p-2">Actions</th>
-                  )}
+                  <th className="text-left p-2">{uiText("Time")}</th>
+                  <th className="text-left p-2">{uiText("Customer")}</th>
+                  <th className="text-right p-2">{uiText("Cash")}</th>
+                  <th className="text-right p-2">{uiText("Card")}</th>
+                  <th className="text-right p-2">{uiText("Total")}</th>
+                  <th className="text-left p-2">{uiText("Cashier")}</th>
+                  {uiText(roles?.includes("admin") && (
+                    <th className="text-center p-2">{uiText("Actions")}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
                 {sales.length === 0 ? (
                   <tr>
-                    <td colSpan={roles?.includes("admin") ? 7 : 6} className="text-center p-4 text-muted-foreground">
-                      No sales recorded for this date
-                    </td>
+                    <td colSpan={roles?.includes("admin") ? 7 : 6} className="text-center p-4 text-muted-foreground">{uiText("No sales recorded for this date")}</td>
                   </tr>
                 ) : (
                   sales.map((sale) => (
                     <tr key={sale.id} className="border-b">
-                      <td className="p-2">{format(new Date(sale.created_at), "HH:mm")}</td>
+                      <td className="p-2">{uiText(format(new Date(sale.created_at), "HH:mm"))}</td>
                       <td className="p-2">{sale.customer_name}</td>
-                      <td className="text-right p-2">{Number(sale.cash_amount).toFixed(2)}</td>
-                      <td className="text-right p-2">{Number(sale.card_amount).toFixed(2)}</td>
-                      <td className="text-right p-2 font-semibold">{Number(sale.amount).toFixed(2)}</td>
+                      <td className="text-right p-2">{uiText(Number(sale.cash_amount).toFixed(2))}</td>
+                      <td className="text-right p-2">{uiText(Number(sale.card_amount).toFixed(2))}</td>
+                      <td className="text-right p-2 font-semibold">{uiText(Number(sale.amount).toFixed(2))}</td>
                       <td className="p-2">{sale.cashier_name || "-"}</td>
-                      {roles?.includes("admin") && (
+                      {uiText(roles?.includes("admin") && (
                         <td className="text-center p-2">
                           <Button
                             variant="ghost"
@@ -349,7 +347,7 @@ export const MassageSales = () => {
                             <Trash2 className="h-4 w-4 text-destructive" />
                           </Button>
                         </td>
-                      )}
+                      ))}
                     </tr>
                   ))
                 )}

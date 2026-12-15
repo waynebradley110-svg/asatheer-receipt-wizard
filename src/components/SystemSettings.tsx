@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,6 +10,7 @@ import { toast } from "sonner";
 import { Settings, Save } from "lucide-react";
 
 export function SystemSettings() {
+  const { t: uiText } = useTranslation();
   const [settings, setSettings] = useState({
     academyName: "Asatheer Sports Academy",
     whatsappNumber: "0544765671",
@@ -23,9 +26,9 @@ export function SystemSettings() {
     try {
       // Save to localStorage for now
       localStorage.setItem("systemSettings", JSON.stringify(settings));
-      toast.success("Settings saved successfully");
+      toast.success(uiText("Settings saved successfully"));
     } catch (error) {
-      toast.error("Error saving settings");
+      toast.error(uiText("Error saving settings"));
     } finally {
       setLoading(false);
     }
@@ -44,13 +47,13 @@ export function SystemSettings() {
       <CardHeader>
         <div className="flex items-center gap-2">
           <Settings className="h-5 w-5 text-primary" />
-          <CardTitle>System Settings</CardTitle>
+          <CardTitle>{uiText("System Settings")}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="academyName">Academy Name</Label>
+            <Label htmlFor="academyName">{uiText("Academy Name")}</Label>
             <Input
               id="academyName"
               value={settings.academyName}
@@ -59,17 +62,17 @@ export function SystemSettings() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="whatsappNumber">WhatsApp Business Number</Label>
+            <Label htmlFor="whatsappNumber">{uiText("WhatsApp Business Number")}</Label>
             <Input
               id="whatsappNumber"
               value={settings.whatsappNumber}
               onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
-              placeholder="05xxxxxxxx"
+              placeholder={uiText("05xxxxxxxx")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="currency">Currency</Label>
+            <Label htmlFor="currency">{uiText("Currency")}</Label>
             <Input
               id="currency"
               value={settings.currency}
@@ -78,17 +81,17 @@ export function SystemSettings() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="receiptPrefix">Receipt Prefix</Label>
+            <Label htmlFor="receiptPrefix">{uiText("Receipt Prefix")}</Label>
             <Input
               id="receiptPrefix"
               value={settings.receiptPrefix}
               onChange={(e) => setSettings({ ...settings, receiptPrefix: e.target.value })}
-              placeholder="ASA"
+              placeholder={uiText("ASA")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="reminderDays">Expiry Reminder Days Before</Label>
+            <Label htmlFor="reminderDays">{uiText("Expiry Reminder Days Before")}</Label>
             <Input
               id="reminderDays"
               type="number"
@@ -99,10 +102,8 @@ export function SystemSettings() {
 
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label>Auto Expiry Reminders</Label>
-              <p className="text-sm text-muted-foreground">
-                Automatically show expiry reminders on dashboard
-              </p>
+              <Label>{uiText("Auto Expiry Reminders")}</Label>
+              <p className="text-sm text-muted-foreground">{uiText("Automatically show expiry reminders on dashboard")}</p>
             </div>
             <Switch
               checked={settings.autoExpiryReminders}
@@ -113,7 +114,7 @@ export function SystemSettings() {
 
         <Button onClick={handleSave} disabled={loading} className="w-full">
           <Save className="h-4 w-4 mr-2" />
-          {loading ? "Saving..." : "Save Settings"}
+          {uiText(loading ? "Saving..." : "Save Settings")}
         </Button>
       </CardContent>
     </Card>

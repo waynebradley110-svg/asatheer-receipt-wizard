@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { format } from "date-fns";
 import "./PrintablePTReport.css";
 
@@ -39,6 +41,7 @@ export const PrintablePTReport = ({
   totalSessions,
   reportType,
 }: PrintablePTReportProps) => {
+  const { t: uiText } = useTranslation();
   const dateRangeText = reportType === "daily"
     ? format(startDate, "MMMM dd, yyyy")
     : `${format(startDate, "MMMM dd")} - ${format(endDate, "dd, yyyy")}`;
@@ -47,9 +50,9 @@ export const PrintablePTReport = ({
     <div className="printable-pt-report">
       {/* Header */}
       <div className="report-header">
-        <h1>ASATHEER SPORT ACADEMY</h1>
-        <h2>PT COACH COMMISSION REPORT</h2>
-        <p className="date-range">{dateRangeText}</p>
+        <h1>{uiText("ASATHEER SPORT ACADEMY")}</h1>
+        <h2>{uiText("PT COACH COMMISSION REPORT")}</h2>
+        <p className="date-range">{uiText(dateRangeText)}</p>
       </div>
 
       {/* Summary Section */}
@@ -57,16 +60,16 @@ export const PrintablePTReport = ({
         <table className="summary-table">
           <tbody>
             <tr>
-              <td className="summary-label">Total PT Revenue:</td>
-              <td className="summary-value">AED {totalRevenue.toFixed(2)}</td>
+              <td className="summary-label">{uiText("Total PT Revenue:")}</td>
+              <td className="summary-value">{uiText("AED ")}{uiText(totalRevenue.toFixed(2))}</td>
             </tr>
             <tr>
-              <td className="summary-label">Number of Coaches:</td>
-              <td className="summary-value">{totalCoaches}</td>
+              <td className="summary-label">{uiText("Number of Coaches:")}</td>
+              <td className="summary-value">{uiText(totalCoaches)}</td>
             </tr>
             <tr>
-              <td className="summary-label">Total Sessions:</td>
-              <td className="summary-value">{totalSessions}</td>
+              <td className="summary-label">{uiText("Total Sessions:")}</td>
+              <td className="summary-value">{uiText(totalSessions)}</td>
             </tr>
           </tbody>
         </table>
@@ -78,41 +81,41 @@ export const PrintablePTReport = ({
           {coachSummaries.map((coach, index) => (
             <div key={coach.coachName} className="coach-section">
               <div className="coach-header">
-                <h3>COACH: {coach.coachName.toUpperCase()}</h3>
+                <h3>{uiText("COACH: ")}{uiText(coach.coachName.toUpperCase())}</h3>
                 <div className="coach-summary">
-                  <span>{coach.sessionCount} sessions</span>
-                  <span className="coach-total">Total: AED {coach.totalAmount.toFixed(2)}</span>
+                  <span>{uiText(coach.sessionCount)}{uiText(" sessions")}</span>
+                  <span className="coach-total">{uiText("Total: AED ")}{uiText(coach.totalAmount.toFixed(2))}</span>
                 </div>
               </div>
 
               <table className="sessions-table">
                 <thead>
                   <tr>
-                    <th>Member</th>
-                    <th>Plan</th>
-                    <th className="amount-col">Amount</th>
-                    <th>Date</th>
-                    <th>Notes</th>
+                    <th>{uiText("Member")}</th>
+                    <th>{uiText("Plan")}</th>
+                    <th className="amount-col">{uiText("Amount")}</th>
+                    <th>{uiText("Date")}</th>
+                    <th>{uiText("Notes")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {coach.sessions.map((session) => (
                     <tr key={session.id}>
-                      <td>{session.member_name}</td>
-                      <td>{session.subscription_plan.replace(/_/g, ' ')}</td>
-                      <td className="amount-col">{session.amount.toFixed(2)}</td>
-                      <td>{format(new Date(session.created_at), "MMM dd, yyyy")}</td>
+                      <td>{uiText(session.member_name)}</td>
+                      <td>{uiText(session.subscription_plan.replace(/_/g, ' '))}</td>
+                      <td className="amount-col">{uiText(session.amount.toFixed(2))}</td>
+                      <td>{uiText(format(new Date(session.created_at), "MMM dd, yyyy"))}</td>
                       <td className="notes-col">
-                        {[session.member_notes, session.service_notes]
+                        {uiText([session.member_notes, session.service_notes]
                           .filter(Boolean)
-                          .join(' | ') || '-'}
+                          .join(' | ') || '-')}
                       </td>
                     </tr>
                   ))}
                   <tr className="subtotal-row">
-                    <td colSpan={2} className="subtotal-label">Coach Subtotal:</td>
+                    <td colSpan={2} className="subtotal-label">{uiText("Coach Subtotal:")}</td>
                     <td className="amount-col subtotal-amount">
-                      {coach.totalAmount.toFixed(2)}
+                      {uiText(coach.totalAmount.toFixed(2))}
                     </td>
                     <td></td>
                   </tr>
@@ -123,19 +126,19 @@ export const PrintablePTReport = ({
         </div>
       ) : (
         <div className="no-data">
-          <p>No PT sessions found for the selected date range</p>
+          <p>{uiText("No PT sessions found for the selected date range")}</p>
         </div>
       )}
 
       {/* Grand Total */}
       <div className="grand-total">
-        <span className="grand-total-label">GRAND TOTAL:</span>
-        <span className="grand-total-amount">AED {totalRevenue.toFixed(2)}</span>
+        <span className="grand-total-label">{uiText("GRAND TOTAL:")}</span>
+        <span className="grand-total-amount">{uiText("AED ")}{uiText(totalRevenue.toFixed(2))}</span>
       </div>
 
       {/* Footer */}
       <div className="report-footer">
-        <p>Generated on {format(new Date(), "MMMM dd, yyyy 'at' hh:mm a")}</p>
+        <p>{uiText("Generated on ")}{uiText(format(new Date(), "MMMM dd, yyyy 'at' hh:mm a"))}</p>
       </div>
     </div>
   );

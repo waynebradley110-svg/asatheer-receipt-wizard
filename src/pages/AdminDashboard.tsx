@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +24,7 @@ import NotificationManager from "@/components/NotificationManager";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const AdminDashboard = () => {
+  const { t: uiText } = useTranslation();
   const [activeTab, setActiveTab] = useState("overview");
   const [stats, setStats] = useState({
     totalMembers: 0,
@@ -129,19 +132,15 @@ const AdminDashboard = () => {
               <Shield className="h-8 w-8 text-primary" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                Admin Command Center
-              </h1>
-              <p className="text-muted-foreground text-lg mt-1">
-                Complete system control and analytics
-              </p>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("Admin Command Center")}</h1>
+              <p className="text-muted-foreground text-lg mt-1">{uiText("Complete system control and analytics")}</p>
             </div>
           </div>
           
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <p className="text-sm text-muted-foreground">Today's Check-ins</p>
-              <p className="text-2xl font-bold text-primary">--</p>
+              <p className="text-sm text-muted-foreground">{uiText("Today's Check-ins")}</p>
+              <p className="text-2xl font-bold text-primary">{uiText("--")}</p>
             </div>
           </div>
         </div>
@@ -174,7 +173,7 @@ const AdminDashboard = () => {
             
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
+                {uiText(stat.title)}
               </CardTitle>
               <div 
                 className={cn(
@@ -192,19 +191,19 @@ const AdminDashboard = () => {
             
             <CardContent>
               <div className="stat-number text-3xl font-bold mb-1">
-                {stat.value}
+                {uiText(stat.value)}
               </div>
               {stat.description && (
                 <p className="text-xs text-muted-foreground">
-                  {stat.description}
+                  {uiText(stat.description)}
                 </p>
               )}
-              {stat.trend && (
+              {uiText(stat.trend && (
                 <p className="text-xs font-medium text-accent mt-1 flex items-center gap-1">
                   <TrendingUp className="h-3 w-3" />
-                  {stat.trend}
+                  {uiText(stat.trend)}
                 </p>
-              )}
+              ))}
             </CardContent>
           </Card>
         ))}
@@ -215,25 +214,19 @@ const AdminDashboard = () => {
           <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 blur-2xl rounded-full" />
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base text-muted-foreground font-medium">
-                Cash Payments
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Physical currency transactions
-              </p>
+              <CardTitle className="text-base text-muted-foreground font-medium">{uiText("Cash Payments")}</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">{uiText("Physical currency transactions")}</p>
             </div>
             <div className="p-3 rounded-full bg-accent/10">
               <DollarSign className="h-6 w-6 text-accent" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="stat-number text-2xl md:text-4xl font-bold text-accent mb-2">
-              AED {stats.totalCash.toFixed(2)}
+            <div className="stat-number text-2xl md:text-4xl font-bold text-accent mb-2">{uiText("AED ")}{uiText(stats.totalCash.toFixed(2))}
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <p className="text-sm text-muted-foreground">
-                {((stats.totalCash / stats.totalRevenue) * 100 || 0).toFixed(1)}% of revenue
-              </p>
+                {uiText(((stats.totalCash / stats.totalRevenue) * 100 || 0).toFixed(1))}{uiText("% of revenue")}</p>
               <div className="h-2 w-24 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-accent rounded-full transition-all duration-500"
@@ -248,25 +241,19 @@ const AdminDashboard = () => {
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-2xl rounded-full" />
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base text-muted-foreground font-medium">
-                Card Payments
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Digital payment transactions
-              </p>
+              <CardTitle className="text-base text-muted-foreground font-medium">{uiText("Card Payments")}</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">{uiText("Digital payment transactions")}</p>
             </div>
             <div className="p-3 rounded-full bg-primary/10">
               <CreditCard className="h-6 w-6 text-primary" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="stat-number text-2xl md:text-4xl font-bold text-primary mb-2">
-              AED {stats.totalCard.toFixed(2)}
+            <div className="stat-number text-2xl md:text-4xl font-bold text-primary mb-2">{uiText("AED ")}{uiText(stats.totalCard.toFixed(2))}
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <p className="text-sm text-muted-foreground">
-                {((stats.totalCard / stats.totalRevenue) * 100 || 0).toFixed(1)}% of total revenue
-              </p>
+                {uiText(((stats.totalCard / stats.totalRevenue) * 100 || 0).toFixed(1))}{uiText("% of total revenue")}</p>
               <div className="h-2 w-24 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-primary rounded-full transition-all duration-500"
@@ -280,23 +267,17 @@ const AdminDashboard = () => {
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="flex w-full h-auto overflow-x-auto scrollbar-hide gap-1 p-1">
-          <TabsTrigger value="overview" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">Overview</TabsTrigger>
-          <TabsTrigger value="analytics" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">📊 Analytics</TabsTrigger>
-          <TabsTrigger value="notifications" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">🔔 Notifications</TabsTrigger>
-          <TabsTrigger value="cafe" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap data-[state=active]:bg-[hsl(var(--cafe))] data-[state=active]:text-[hsl(var(--cafe-foreground))]">
-            ☕ Cafe
-          </TabsTrigger>
-          <TabsTrigger value="football" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap data-[state=active]:bg-[hsl(var(--football))] data-[state=active]:text-[hsl(var(--football-foreground))]">
-            ⚽ Football
-          </TabsTrigger>
-          <TabsTrigger value="massage" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap data-[state=active]:bg-[hsl(var(--massage))] data-[state=active]:text-[hsl(var(--massage-foreground))]">
-            💆 Massage
-          </TabsTrigger>
-          <TabsTrigger value="users" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">Users</TabsTrigger>
-          <TabsTrigger value="settings" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">Settings</TabsTrigger>
+          <TabsTrigger value="overview" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">{uiText("Overview")}</TabsTrigger>
+          <TabsTrigger value="analytics" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">{uiText("📊 Analytics")}</TabsTrigger>
+          <TabsTrigger value="notifications" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">{uiText("🔔 Notifications")}</TabsTrigger>
+          <TabsTrigger value="cafe" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap data-[state=active]:bg-[hsl(var(--cafe))] data-[state=active]:text-[hsl(var(--cafe-foreground))]">{uiText("☕ Cafe")}</TabsTrigger>
+          <TabsTrigger value="football" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap data-[state=active]:bg-[hsl(var(--football))] data-[state=active]:text-[hsl(var(--football-foreground))]">{uiText("⚽ Football")}</TabsTrigger>
+          <TabsTrigger value="massage" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap data-[state=active]:bg-[hsl(var(--massage))] data-[state=active]:text-[hsl(var(--massage-foreground))]">{uiText("💆 Massage")}</TabsTrigger>
+          <TabsTrigger value="users" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">{uiText("Users")}</TabsTrigger>
+          <TabsTrigger value="settings" className="shrink-0 px-3 py-2 text-sm whitespace-nowrap">{uiText("Settings")}</TabsTrigger>
         </TabsList>
 
-        {activeTab === "overview" && (
+        {uiText(activeTab === "overview" && (
           <div className="space-y-6">
             <div className="grid gap-4 lg:grid-cols-2">
               <ExpiryReminders />
@@ -306,51 +287,51 @@ const AdminDashboard = () => {
             <TopCashDaysChart />
             <ZoneAnalysis />
           </div>
-        )}
+        ))}
 
-        {activeTab === "analytics" && (
+        {uiText(activeTab === "analytics" && (
           <FuturisticAnalyticsDashboard />
-        )}
+        ))}
 
-        {activeTab === "notifications" && (
+        {uiText(activeTab === "notifications" && (
           <div className="space-y-6">
             <NotificationManager />
           </div>
-        )}
+        ))}
 
-        {activeTab === "cafe" && (
+        {uiText(activeTab === "cafe" && (
           <div className="space-y-6">
             <CafeSales />
           </div>
-        )}
+        ))}
 
-        {activeTab === "football" && (
+        {uiText(activeTab === "football" && (
           <div className="space-y-6">
             <FootballSales />
           </div>
-        )}
+        ))}
 
-        {activeTab === "massage" && (
+        {uiText(activeTab === "massage" && (
           <div className="space-y-6">
             <MassageSales />
           </div>
-        )}
+        ))}
 
-        {activeTab === "users" && (
+        {uiText(activeTab === "users" && (
           <div className="space-y-6">
             <UserManagement />
           </div>
-        )}
+        ))}
 
 
-        {activeTab === "settings" && (
+        {uiText(activeTab === "settings" && (
           <div className="space-y-6">
             <div className="grid gap-6 lg:grid-cols-2">
               <SystemSettings />
               <ExcelBackup />
             </div>
           </div>
-        )}
+        ))}
       </Tabs>
     </div>
   );

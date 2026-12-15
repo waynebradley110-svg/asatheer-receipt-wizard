@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { getGenericError } from "@/lib/errorUtils";
 import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -51,6 +53,7 @@ const REASONS = [
 ];
 
 export const MembershipFreezeCard = () => {
+  const { t: uiText } = useTranslation();
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -89,7 +92,7 @@ export const MembershipFreezeCard = () => {
       .order("full_name");
 
     if (error) {
-      toast.error("Failed to fetch members");
+      toast.error(uiText("Failed to fetch members"));
       return;
     }
 
@@ -189,9 +192,9 @@ export const MembershipFreezeCard = () => {
       });
 
       toast.success(
-        actionType === "freeze" 
+        uiText(actionType === "freeze" 
           ? `Membership frozen until ${format(endDate!, "dd/MM/yyyy")}` 
-          : "Membership suspended successfully"
+          : "Membership suspended successfully")
       );
 
       // Reset form
@@ -207,7 +210,7 @@ export const MembershipFreezeCard = () => {
       // Refresh members
       fetchMembers();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Failed to apply action"));
+      toast.error(uiText(getGenericError(error, "Failed to apply action")));
     } finally {
       setSubmitting(false);
     }
@@ -225,13 +228,13 @@ export const MembershipFreezeCard = () => {
           <div className="p-2 rounded-lg bg-primary/10">
             <Snowflake className="h-5 w-5 text-primary" />
           </div>
-          <span>Membership Hold / Freeze Management</span>
+          <span>{uiText("Membership Hold / Freeze Management")}</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Member Search */}
         <div className="space-y-2">
-          <Label>Select Member</Label>
+          <Label>{uiText("Select Member")}</Label>
           {!selectedMember ? (
             <Popover open={openSearch} onOpenChange={setOpenSearch}>
               <PopoverTrigger asChild>
@@ -241,18 +244,18 @@ export const MembershipFreezeCard = () => {
                   className="w-full justify-start text-left font-normal"
                 >
                   <Search className="mr-2 h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Search by name or ID...</span>
+                  <span className="text-muted-foreground">{uiText("Search by name or ID...")}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-full p-0" align="start">
                 <Command shouldFilter={false}>
                   <CommandInput 
-                    placeholder="Search members..." 
+                    placeholder={uiText("Search members...")} 
                     value={searchQuery}
                     onValueChange={setSearchQuery}
                   />
                   <CommandList>
-                    <CommandEmpty>No members found</CommandEmpty>
+                    <CommandEmpty>{uiText("No members found")}</CommandEmpty>
                     <CommandGroup>
                       {filteredMembers.map((member) => (
                         <CommandItem
@@ -264,8 +267,7 @@ export const MembershipFreezeCard = () => {
                           <User className="mr-2 h-4 w-4" />
                           <div className="flex flex-col">
                             <span className="font-medium">{member.full_name}</span>
-                            <span className="text-xs text-muted-foreground">
-                              ID: {member.member_id}
+                            <span className="text-xs text-muted-foreground">{uiText("ID: ")}{member.member_id}
                             </span>
                           </div>
                         </CommandItem>
@@ -282,7 +284,7 @@ export const MembershipFreezeCard = () => {
                   <User className="h-5 w-5 text-primary" />
                   <div>
                     <p className="font-medium">{selectedMember.full_name}</p>
-                    <p className="text-xs text-muted-foreground">ID: {selectedMember.member_id}</p>
+                    <p className="text-xs text-muted-foreground">{uiText("ID: ")}{selectedMember.member_id}</p>
                   </div>
                 </div>
                 <Button variant="ghost" size="icon" onClick={clearSelection}>
@@ -291,11 +293,11 @@ export const MembershipFreezeCard = () => {
               </div>
 
               {/* Service Selection */}
-              {selectedMember.member_services && selectedMember.member_services.length > 0 && (
+              {uiText(selectedMember.member_services && selectedMember.member_services.length > 0 && (
                 <div className="mt-3 pt-3 border-t">
-                  <Label className="text-xs">Select Service</Label>
+                  <Label className="text-xs">{uiText("Select Service")}</Label>
                   <div className="flex flex-wrap gap-2 mt-2">
-                    {selectedMember.member_services.map((service) => (
+                    {uiText(selectedMember.member_services.map((service) => (
                       <Badge
                         key={service.id}
                         variant={selectedService?.id === service.id ? "default" : "outline"}
@@ -306,20 +308,19 @@ export const MembershipFreezeCard = () => {
                         )}
                         onClick={() => !service.freeze_status && service.is_active && setSelectedService(service)}
                       >
-                        {service.zone} - {service.subscription_plan}
-                        {service.freeze_status && (
+                        {uiText(service.zone)}{uiText(" - ")}{uiText(service.subscription_plan)}
+                        {uiText(service.freeze_status && (
                           <Snowflake className="ml-1 h-3 w-3" />
-                        )}
+                        ))}
                       </Badge>
-                    ))}
+                    )))}
                   </div>
-                  {selectedService && (
-                    <p className="text-xs text-muted-foreground mt-2">
-                      Expires: {format(new Date(selectedService.expiry_date), "dd/MM/yyyy")}
+                  {uiText(selectedService && (
+                    <p className="text-xs text-muted-foreground mt-2">{uiText("Expires: ")}{uiText(format(new Date(selectedService.expiry_date), "dd/MM/yyyy"))}
                     </p>
-                  )}
+                  ))}
                 </div>
-              )}
+              ))}
             </div>
           )}
         </div>
@@ -328,7 +329,7 @@ export const MembershipFreezeCard = () => {
           <>
             {/* Action Type */}
             <div className="space-y-2">
-              <Label>Action Type</Label>
+              <Label>{uiText("Action Type")}</Label>
               <RadioGroup
                 value={actionType}
                 onValueChange={(v) => setActionType(v as "freeze" | "suspend")}
@@ -337,30 +338,26 @@ export const MembershipFreezeCard = () => {
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="freeze" id="freeze" />
                   <Label htmlFor="freeze" className="flex items-center gap-1 cursor-pointer">
-                    <Snowflake className="h-4 w-4 text-primary" />
-                    Freeze (auto-resume)
-                  </Label>
+                    <Snowflake className="h-4 w-4 text-primary" />{uiText("Freeze (auto-resume)")}</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="suspend" id="suspend" />
                   <Label htmlFor="suspend" className="flex items-center gap-1 cursor-pointer">
-                    <Pause className="h-4 w-4 text-[hsl(var(--power))]" />
-                    Suspend (manual)
-                  </Label>
+                    <Pause className="h-4 w-4 text-[hsl(var(--power))]" />{uiText("Suspend (manual)")}</Label>
                 </div>
               </RadioGroup>
             </div>
 
             {/* Duration */}
-            {actionType === "freeze" && (
+            {uiText(actionType === "freeze" && (
               <div className="space-y-2">
-                <Label>Duration</Label>
+                <Label>{uiText("Duration")}</Label>
                 <div className="flex gap-2 flex-wrap">
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" size="sm" className="w-[130px]">
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {format(startDate, "dd/MM/yy")}
+                        {uiText(format(startDate, "dd/MM/yy"))}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -373,12 +370,12 @@ export const MembershipFreezeCard = () => {
                       />
                     </PopoverContent>
                   </Popover>
-                  <span className="self-center text-muted-foreground">to</span>
+                  <span className="self-center text-muted-foreground">{uiText("to")}</span>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" size="sm" className="w-[130px]">
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {endDate ? format(endDate, "dd/MM/yy") : "Select"}
+                        {uiText(endDate ? format(endDate, "dd/MM/yy") : "Select")}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
@@ -394,35 +391,35 @@ export const MembershipFreezeCard = () => {
                   </Popover>
                 </div>
                 <div className="flex gap-2 mt-2">
-                  <Button variant="outline" size="sm" onClick={() => handleQuickSelect(7)}>7 Days</Button>
-                  <Button variant="outline" size="sm" onClick={() => handleQuickSelect(14)}>14 Days</Button>
-                  <Button variant="outline" size="sm" onClick={() => handleQuickSelect(30)}>30 Days</Button>
+                  <Button variant="outline" size="sm" onClick={() => handleQuickSelect(7)}>{uiText("7 Days")}</Button>
+                  <Button variant="outline" size="sm" onClick={() => handleQuickSelect(14)}>{uiText("14 Days")}</Button>
+                  <Button variant="outline" size="sm" onClick={() => handleQuickSelect(30)}>{uiText("30 Days")}</Button>
                 </div>
               </div>
-            )}
+            ))}
 
             {/* Reason */}
             <div className="space-y-2">
-              <Label>Reason (Optional)</Label>
+              <Label>{uiText("Reason (Optional)")}</Label>
               <Select value={reason} onValueChange={setReason}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select reason..." />
+                  <SelectValue placeholder={uiText("Select reason...")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {REASONS.map((r) => (
+                  {uiText(REASONS.map((r) => (
                     <SelectItem key={r.value} value={r.value}>
-                      {r.label}
+                      {uiText(r.label)}
                     </SelectItem>
-                  ))}
+                  )))}
                 </SelectContent>
               </Select>
             </div>
 
             {/* Notes */}
             <div className="space-y-2">
-              <Label>Notes (Optional)</Label>
+              <Label>{uiText("Notes (Optional)")}</Label>
               <Textarea
-                placeholder="Add any additional notes..."
+                placeholder={uiText("Add any additional notes...")}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
@@ -432,12 +429,10 @@ export const MembershipFreezeCard = () => {
             {/* Status Preview */}
             <div className="p-3 rounded-lg bg-muted/50 border space-y-2">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <AlertCircle className="h-4 w-4" />
-                Status Preview
-              </div>
+                <AlertCircle className="h-4 w-4" />{uiText("Status Preview")}</div>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <span className="text-muted-foreground">Status:</span>
+                  <span className="text-muted-foreground">{uiText("Status:")}</span>
                   <Badge
                     variant="secondary"
                     className={cn(
@@ -446,33 +441,33 @@ export const MembershipFreezeCard = () => {
                       actionType === "suspend" && "bg-[hsl(var(--power))]/20 text-[hsl(var(--power))]"
                     )}
                   >
-                    {actionType === "freeze" ? (
-                      <><Snowflake className="h-3 w-3 mr-1" /> Frozen</>
+                    {uiText(actionType === "freeze" ? (
+                      <><Snowflake className="h-3 w-3 mr-1" />{uiText(" Frozen")}</>
                     ) : (
-                      <><Pause className="h-3 w-3 mr-1" /> Suspended</>
-                    )}
+                      <><Pause className="h-3 w-3 mr-1" />{uiText(" Suspended")}</>
+                    ))}
                   </Badge>
                 </div>
-                {actionType === "freeze" && endDate && (
+                {uiText(actionType === "freeze" && endDate && (
                   <>
                     <div>
-                      <span className="text-muted-foreground">Resume:</span>
-                      <span className="ml-2 font-medium">{format(endDate, "dd/MM/yyyy")}</span>
+                      <span className="text-muted-foreground">{uiText("Resume:")}</span>
+                      <span className="ml-2 font-medium">{uiText(format(endDate, "dd/MM/yyyy"))}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground">Days Paused:</span>
-                      <span className="ml-2 font-medium">{freezeDuration}</span>
+                      <span className="text-muted-foreground">{uiText("Days Paused:")}</span>
+                      <span className="ml-2 font-medium">{uiText(freezeDuration)}</span>
                     </div>
-                    {newExpiryDate && (
+                    {uiText(newExpiryDate && (
                       <div>
-                        <span className="text-muted-foreground">New Expiry:</span>
+                        <span className="text-muted-foreground">{uiText("New Expiry:")}</span>
                         <span className="ml-2 font-medium text-accent">
-                          {format(newExpiryDate, "dd/MM/yyyy")}
+                          {uiText(format(newExpiryDate, "dd/MM/yyyy"))}
                         </span>
                       </div>
-                    )}
+                    ))}
                   </>
-                )}
+                ))}
               </div>
             </div>
 
@@ -487,15 +482,13 @@ export const MembershipFreezeCard = () => {
                 )}
                 disabled={actionType === "freeze" && !endDate}
               >
-                {actionType === "freeze" ? (
-                  <><Snowflake className="h-4 w-4 mr-2" /> Confirm Freeze</>
+                {uiText(actionType === "freeze" ? (
+                  <><Snowflake className="h-4 w-4 mr-2" />{uiText(" Confirm Freeze")}</>
                 ) : (
-                  <><Pause className="h-4 w-4 mr-2" /> Suspend Membership</>
-                )}
+                  <><Pause className="h-4 w-4 mr-2" />{uiText(" Suspend Membership")}</>
+                ))}
               </Button>
-              <Button variant="outline" onClick={clearSelection}>
-                Cancel
-              </Button>
+              <Button variant="outline" onClick={clearSelection}>{uiText("Cancel")}</Button>
             </div>
           </>
         )}
@@ -505,27 +498,18 @@ export const MembershipFreezeCard = () => {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {actionType === "freeze" ? "Confirm Membership Freeze" : "Confirm Membership Suspension"}
+                {uiText(actionType === "freeze" ? "Confirm Membership Freeze" : "Confirm Membership Suspension")}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {actionType === "freeze" ? (
-                  <>
-                    Are you sure you want to freeze <strong>{selectedMember?.full_name}</strong>'s membership
-                    from <strong>{format(startDate, "dd/MM/yyyy")}</strong> to <strong>{endDate && format(endDate, "dd/MM/yyyy")}</strong>?
-                    <br /><br />
-                    The membership will automatically resume on the end date, and the expiry will be extended by {freezeDuration} days.
-                  </>
+                  <>{uiText("Are you sure you want to freeze ")}<strong>{selectedMember?.full_name}</strong>{uiText("'s membership from ")}<strong>{uiText(format(startDate, "dd/MM/yyyy"))}</strong>{uiText(" to ")}<strong>{uiText(endDate && format(endDate, "dd/MM/yyyy"))}</strong>{uiText("?")}<br /><br />{uiText("The membership will automatically resume on the end date, and the expiry will be extended by ")}{uiText(freezeDuration)}{uiText(" days.")}</>
                 ) : (
-                  <>
-                    Are you sure you want to suspend <strong>{selectedMember?.full_name}</strong>'s membership?
-                    <br /><br />
-                    This will deactivate the membership until manually reactivated by an admin.
-                  </>
+                  <>{uiText("Are you sure you want to suspend ")}<strong>{selectedMember?.full_name}</strong>{uiText("'s membership?")}<br /><br />{uiText("This will deactivate the membership until manually reactivated by an admin.")}</>
                 )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={submitting}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={submitting}>{uiText("Cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleConfirmAction}
                 disabled={submitting}
@@ -535,7 +519,7 @@ export const MembershipFreezeCard = () => {
                     : "bg-[hsl(var(--power))] hover:bg-[hsl(var(--power))]/90"
                 )}
               >
-                {submitting ? "Processing..." : (actionType === "freeze" ? "Confirm Freeze" : "Confirm Suspend")}
+                {uiText(submitting ? "Processing..." : (actionType === "freeze" ? "Confirm Freeze" : "Confirm Suspend"))}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

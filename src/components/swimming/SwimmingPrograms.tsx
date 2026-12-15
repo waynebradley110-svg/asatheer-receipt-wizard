@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -57,6 +59,7 @@ export function SwimmingPrograms({
   onOpenNewHandled?: () => void;
   onChanged?: () => void;
 }) {
+  const { t: uiText } = useTranslation();
   const [programs, setPrograms] = useState<SwimmingProgram[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -69,7 +72,7 @@ export function SwimmingPrograms({
       .select("*")
       .order("name");
     if (error) {
-      toast.error("Could not load swimming programs");
+      toast.error(uiText("Could not load swimming programs"));
       return;
     }
     setPrograms((data || []) as SwimmingProgram[]);
@@ -108,7 +111,7 @@ export function SwimmingPrograms({
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      toast.error("Program name is required");
+      toast.error(uiText("Program name is required"));
       return;
     }
     setSaving(true);
@@ -132,10 +135,10 @@ export function SwimmingPrograms({
 
     setSaving(false);
     if (error) {
-      toast.error(getGenericError(error, "Could not save program"));
+      toast.error(uiText(getGenericError(error, "Could not save program")));
       return;
     }
-    toast.success(editingId ? "Program updated" : "Program created");
+    toast.success(uiText(editingId ? "Program updated" : "Program created"));
     setDialogOpen(false);
     fetchPrograms();
     onChanged?.();
@@ -147,7 +150,7 @@ export function SwimmingPrograms({
       .update({ is_active: !p.is_active })
       .eq("id", p.id);
     if (error) {
-      toast.error("Could not update program");
+      toast.error(uiText("Could not update program"));
       return;
     }
     fetchPrograms();
@@ -157,7 +160,7 @@ export function SwimmingPrograms({
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <CardTitle>Swimming Programs</CardTitle>
+        <CardTitle>{uiText("Swimming Programs")}</CardTitle>
         <Button
           size="sm"
           onClick={() => {
@@ -166,43 +169,42 @@ export function SwimmingPrograms({
             setDialogOpen(true);
           }}
         >
-          <Plus className="mr-1 h-4 w-4" /> New Program
-        </Button>
+          <Plus className="mr-1 h-4 w-4" />{uiText(" New Program")}</Button>
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Program</TableHead>
-              <TableHead>Level</TableHead>
-              <TableHead>Ages</TableHead>
-              <TableHead>Weeks</TableHead>
-              <TableHead>Price</TableHead>
-              <TableHead>Max</TableHead>
-              <TableHead>Coach</TableHead>
-              <TableHead>Pool</TableHead>
-              <TableHead>Active</TableHead>
+              <TableHead>{uiText("Program")}</TableHead>
+              <TableHead>{uiText("Level")}</TableHead>
+              <TableHead>{uiText("Ages")}</TableHead>
+              <TableHead>{uiText("Weeks")}</TableHead>
+              <TableHead>{uiText("Price")}</TableHead>
+              <TableHead>{uiText("Max")}</TableHead>
+              <TableHead>{uiText("Coach")}</TableHead>
+              <TableHead>{uiText("Pool")}</TableHead>
+              <TableHead>{uiText("Active")}</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
             {programs.map((p) => (
               <TableRow key={p.id}>
-                <TableCell className="font-medium">{p.name}</TableCell>
-                <TableCell>{p.level || "-"}</TableCell>
+                <TableCell className="font-medium">{uiText(p.name)}</TableCell>
+                <TableCell>{uiText(p.level || "-")}</TableCell>
                 <TableCell>
-                  {p.age_min ?? "?"}–{p.age_max ?? "?"}
+                  {uiText(p.age_min ?? "?")}{uiText("–")}{uiText(p.age_max ?? "?")}
                 </TableCell>
-                <TableCell>{p.duration_weeks ?? "-"}</TableCell>
-                <TableCell>{Number(p.price || 0).toFixed(0)} AED</TableCell>
-                <TableCell>{p.max_students}</TableCell>
+                <TableCell>{uiText(p.duration_weeks ?? "-")}</TableCell>
+                <TableCell>{uiText(Number(p.price || 0).toFixed(0))}{uiText(" AED")}</TableCell>
+                <TableCell>{uiText(p.max_students)}</TableCell>
                 <TableCell>{p.coach_name || "-"}</TableCell>
-                <TableCell>{p.pool_name || "-"}</TableCell>
+                <TableCell>{uiText(p.pool_name || "-")}</TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Switch checked={p.is_active} onCheckedChange={() => toggleActive(p)} />
                     <Badge variant={p.is_active ? "default" : "secondary"}>
-                      {p.is_active ? "Active" : "Off"}
+                      {uiText(p.is_active ? "Active" : "Off")}
                     </Badge>
                   </div>
                 </TableCell>
@@ -213,13 +215,11 @@ export function SwimmingPrograms({
                 </TableCell>
               </TableRow>
             ))}
-            {programs.length === 0 && (
+            {uiText(programs.length === 0 && (
               <TableRow>
-                <TableCell colSpan={10} className="text-center text-muted-foreground">
-                  No programs yet
-                </TableCell>
+                <TableCell colSpan={10} className="text-center text-muted-foreground">{uiText("No programs yet")}</TableCell>
               </TableRow>
-            )}
+            ))}
           </TableBody>
         </Table>
       </CardContent>
@@ -227,24 +227,24 @@ export function SwimmingPrograms({
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Edit Program" : "New Program"}</DialogTitle>
+            <DialogTitle>{uiText(editingId ? "Edit Program" : "New Program")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Program Name *</Label>
+              <Label>{uiText("Program Name *")}</Label>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Level</Label>
+                <Label>{uiText("Level")}</Label>
                 <Input
                   value={form.level}
                   onChange={(e) => setForm({ ...form, level: e.target.value })}
-                  placeholder="beginner"
+                  placeholder={uiText("beginner")}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Duration (weeks)</Label>
+                <Label>{uiText("Duration (weeks)")}</Label>
                 <Input
                   type="number"
                   value={form.duration_weeks}
@@ -252,7 +252,7 @@ export function SwimmingPrograms({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Min Age</Label>
+                <Label>{uiText("Min Age")}</Label>
                 <Input
                   type="number"
                   value={form.age_min}
@@ -260,7 +260,7 @@ export function SwimmingPrograms({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Max Age</Label>
+                <Label>{uiText("Max Age")}</Label>
                 <Input
                   type="number"
                   value={form.age_max}
@@ -268,7 +268,7 @@ export function SwimmingPrograms({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Price (AED)</Label>
+                <Label>{uiText("Price (AED)")}</Label>
                 <Input
                   type="number"
                   value={form.price}
@@ -276,7 +276,7 @@ export function SwimmingPrograms({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Max Students</Label>
+                <Label>{uiText("Max Students")}</Label>
                 <Input
                   type="number"
                   value={form.max_students}
@@ -284,24 +284,24 @@ export function SwimmingPrograms({
                 />
               </div>
               <div className="space-y-2">
-                <Label>Coach</Label>
+                <Label>{uiText("Coach")}</Label>
                 <Input
                   value={form.coach_name}
                   onChange={(e) => setForm({ ...form, coach_name: e.target.value })}
-                  placeholder="Coach name"
+                  placeholder={uiText("Coach name")}
                 />
               </div>
               <div className="space-y-2">
-                <Label>Pool</Label>
+                <Label>{uiText("Pool")}</Label>
                 <Input
                   value={form.pool_name}
                   onChange={(e) => setForm({ ...form, pool_name: e.target.value })}
-                  placeholder="Main Pool"
+                  placeholder={uiText("Main Pool")}
                 />
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>{uiText("Description")}</Label>
               <Textarea
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -312,15 +312,13 @@ export function SwimmingPrograms({
                 checked={form.is_active}
                 onCheckedChange={(v) => setForm({ ...form, is_active: v })}
               />
-              <Label>Active</Label>
+              <Label>{uiText("Active")}</Label>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>{uiText("Cancel")}</Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving ? "Saving..." : "Save"}
+              {uiText(saving ? "Saving..." : "Save")}
             </Button>
           </DialogFooter>
         </DialogContent>

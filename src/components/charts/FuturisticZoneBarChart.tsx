@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useMemo } from "react";
 
 interface ZoneData {
@@ -13,6 +15,7 @@ interface FuturisticZoneBarChartProps {
 }
 
 const FuturisticZoneBarChart = ({ data }: FuturisticZoneBarChartProps) => {
+  const { t: uiText } = useTranslation();
   const sortedData = useMemo(() => {
     return [...data].sort((a, b) => b.revenue - a.revenue);
   }, [data]);
@@ -48,7 +51,7 @@ const FuturisticZoneBarChart = ({ data }: FuturisticZoneBarChartProps) => {
 
   return (
     <div className="space-y-3 h-[300px] overflow-y-auto scrollbar-hide">
-      {sortedData.map((zone, index) => {
+      {uiText(sortedData.map((zone, index) => {
         const percentage = totalRevenue > 0 ? (zone.revenue / totalRevenue) * 100 : 0;
         const barWidth = maxRevenue > 0 ? (zone.revenue / maxRevenue) * 100 : 0;
         const color = getZoneColor(zone.zone);
@@ -62,16 +65,14 @@ const FuturisticZoneBarChart = ({ data }: FuturisticZoneBarChartProps) => {
                   style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}40` }}
                 />
                 <span className="text-sm text-white/70 group-hover:text-white transition-colors">
-                  {formatZoneName(zone.zone)}
+                  {uiText(formatZoneName(zone.zone))}
                 </span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-white">
-                  AED {zone.revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                <span className="text-sm font-medium text-white">{uiText("AED ")}{uiText(zone.revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }))}
                 </span>
                 <span className="text-xs text-white/40 w-12 text-right">
-                  {percentage.toFixed(1)}%
-                </span>
+                  {uiText(percentage.toFixed(1))}{uiText("%")}</span>
               </div>
             </div>
             
@@ -94,13 +95,11 @@ const FuturisticZoneBarChart = ({ data }: FuturisticZoneBarChartProps) => {
             </div>
           </div>
         );
-      })}
+      }))}
       
-      {sortedData.length === 0 && (
-        <div className="flex items-center justify-center h-full text-white/40">
-          No data available
-        </div>
-      )}
+      {uiText(sortedData.length === 0 && (
+        <div className="flex items-center justify-center h-full text-white/40">{uiText("No data available")}</div>
+      ))}
     </div>
   );
 };

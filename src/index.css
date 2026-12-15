@@ -2,6 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html[lang="ar"] body { font-family: Tahoma, Arial, sans-serif; }
+  html[dir="rtl"] .font-display { font-family: Tahoma, Arial, sans-serif; letter-spacing: 0; }
+  html[dir="rtl"] input[type="email"],
+  html[dir="rtl"] input[type="tel"],
+  html[dir="rtl"] input[type="number"],
+  html[dir="rtl"] input[type="date"],
+  html[dir="rtl"] input[type="time"] { direction: ltr; text-align: right; }
+}
+
+@layer utilities {
+  html[dir="rtl"] .text-left { text-align: right; }
+  html[dir="rtl"] .text-right { text-align: left; }
+  html[dir="rtl"] .tracking-\[0\.18em\] { letter-spacing: 0; }
+  html[dir="rtl"] .mr-2 { margin-right: 0; margin-left: 0.5rem; }
+  html[dir="rtl"] .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+  html[dir="rtl"] .mr-1 { margin-right: 0; margin-left: 0.25rem; }
+  html[dir="rtl"] .ml-1 { margin-left: 0; margin-right: 0.25rem; }
+  html[dir="rtl"] .pl-9 { padding-left: 0.75rem; padding-right: 2.25rem; }
+  html[dir="rtl"] .absolute.left-3 { left: auto; right: 0.75rem; }
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */

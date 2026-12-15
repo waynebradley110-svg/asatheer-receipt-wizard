@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,6 +45,7 @@ type ViewMode = "weekly" | "monthly";
 type PaymentMethod = "all" | "cash" | "card";
 
 const FuturisticAnalyticsDashboard = () => {
+  const { t: uiText } = useTranslation();
   const [dateRange, setDateRange] = useState<DateRange>("thisMonth");
   const [selectedZone, setSelectedZone] = useState<string>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("monthly");
@@ -459,15 +462,15 @@ const FuturisticAnalyticsDashboard = () => {
         <Skeleton className="h-[72px] w-full bg-futuristic-panel" />
         <Skeleton className="h-[120px] w-full bg-futuristic-panel" />
         <div className="grid grid-cols-5 gap-4">
-          {[...Array(5)].map((_, i) => (
+          {uiText([...Array(5)].map((_, i) => (
             <Skeleton key={i} className="h-32 bg-futuristic-panel" />
-          ))}
+          )))}
         </div>
         <Skeleton className="h-[80px] w-full bg-futuristic-panel" />
         <div className="grid grid-cols-4 gap-4">
-          {[...Array(8)].map((_, i) => (
+          {uiText([...Array(8)].map((_, i) => (
             <Skeleton key={i} className="h-40 bg-futuristic-panel" />
-          ))}
+          )))}
         </div>
       </div>
     );
@@ -480,37 +483,37 @@ const FuturisticAnalyticsDashboard = () => {
         {/* SECTION 1: Command Header */}
         <div className="sticky top-0 z-50 h-[72px] glass-card rounded-xl flex items-center justify-between px-6 border-b-2 border-gradient-gold">
           <div>
-            <h1 className="text-xl font-bold text-white tracking-wide">Complete Analytics Dashboard</h1>
+            <h1 className="text-xl font-bold text-white tracking-wide">{uiText("Complete Analytics Dashboard")}</h1>
             <p className="text-sm text-white/50">
-              {selectedZone === "all" ? "All Zones" : formatZoneName(selectedZone)} → {dateRange === "thisMonth" ? "This Month" : dateRange}
+              {uiText(selectedZone === "all" ? "All Zones" : formatZoneName(selectedZone))}{uiText(" → ")}{uiText(dateRange === "thisMonth" ? "This Month" : dateRange)}
             </p>
           </div>
           
           <div className="flex items-center gap-3">
             <Select value={selectedZone} onValueChange={setSelectedZone}>
               <SelectTrigger className="w-40 bg-futuristic-panel border-white/10 text-white text-sm">
-                <SelectValue placeholder="Zone" />
+                <SelectValue placeholder={uiText("Zone")} />
               </SelectTrigger>
               <SelectContent className="bg-futuristic-panel border-white/10">
-                {zones.map((zone) => (
+                {uiText(zones.map((zone) => (
                   <SelectItem key={zone.value} value={zone.value} className="text-white hover:bg-white/10">
-                    {zone.label}
+                    {uiText(zone.label)}
                   </SelectItem>
-                ))}
+                )))}
               </SelectContent>
             </Select>
 
             <Select value={dateRange} onValueChange={(v) => setDateRange(v as DateRange)}>
               <SelectTrigger className="w-36 bg-futuristic-panel border-white/10 text-white text-sm">
-                <SelectValue placeholder="Date Range" />
+                <SelectValue placeholder={uiText("Date Range")} />
               </SelectTrigger>
               <SelectContent className="bg-futuristic-panel border-white/10">
-                <SelectItem value="today" className="text-white hover:bg-white/10">Today</SelectItem>
-                <SelectItem value="yesterday" className="text-white hover:bg-white/10">Yesterday</SelectItem>
-                <SelectItem value="7days" className="text-white hover:bg-white/10">Last 7 Days</SelectItem>
-                <SelectItem value="30days" className="text-white hover:bg-white/10">Last 30 Days</SelectItem>
-                <SelectItem value="thisMonth" className="text-white hover:bg-white/10">This Month</SelectItem>
-                <SelectItem value="lastMonth" className="text-white hover:bg-white/10">Last Month</SelectItem>
+                <SelectItem value="today" className="text-white hover:bg-white/10">{uiText("Today")}</SelectItem>
+                <SelectItem value="yesterday" className="text-white hover:bg-white/10">{uiText("Yesterday")}</SelectItem>
+                <SelectItem value="7days" className="text-white hover:bg-white/10">{uiText("Last 7 Days")}</SelectItem>
+                <SelectItem value="30days" className="text-white hover:bg-white/10">{uiText("Last 30 Days")}</SelectItem>
+                <SelectItem value="thisMonth" className="text-white hover:bg-white/10">{uiText("This Month")}</SelectItem>
+                <SelectItem value="lastMonth" className="text-white hover:bg-white/10">{uiText("Last Month")}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -523,9 +526,7 @@ const FuturisticAnalyticsDashboard = () => {
                     ? "bg-futuristic-gold text-futuristic-bg" 
                     : "text-white/60 hover:text-white"
                 )}
-              >
-                Weekly
-              </button>
+              >{uiText("Weekly")}</button>
               <button
                 onClick={() => setViewMode("monthly")}
                 className={cn(
@@ -534,27 +535,21 @@ const FuturisticAnalyticsDashboard = () => {
                     ? "bg-futuristic-gold text-futuristic-bg" 
                     : "text-white/60 hover:text-white"
                 )}
-              >
-                Monthly
-              </button>
+              >{uiText("Monthly")}</button>
             </div>
 
             <button
               onClick={clearFilters}
               className="text-sm text-white/50 hover:text-white transition-colors flex items-center gap-1"
             >
-              <X className="h-3 w-3" />
-              Clear
-            </button>
+              <X className="h-3 w-3" />{uiText("Clear")}</button>
 
             <Button 
               onClick={exportToExcel} 
               size="sm"
               className="bg-futuristic-panel border border-white/10 text-white hover:bg-white/10"
             >
-              <Download className="h-4 w-4 mr-2" />
-              Export
-            </Button>
+              <Download className="h-4 w-4 mr-2" />{uiText("Export")}</Button>
           </div>
         </div>
 
@@ -562,27 +557,26 @@ const FuturisticAnalyticsDashboard = () => {
         <div className="h-[120px] hero-kpi-card rounded-xl flex items-center justify-between px-8 relative overflow-hidden">
           <div className="light-sweep-animation" />
           <div className="flex-1">
-            <p className="text-sm text-futuristic-gold/70 font-medium uppercase tracking-wider">Period Summary</p>
+            <p className="text-sm text-futuristic-gold/70 font-medium uppercase tracking-wider">{uiText("Period Summary")}</p>
             <p className="text-2xl font-bold text-white mt-1">
-              {dateRange === "thisMonth" ? "This Month" : dateRange === "lastMonth" ? "Last Month" : dateRange}
+              {uiText(dateRange === "thisMonth" ? "This Month" : dateRange === "lastMonth" ? "Last Month" : dateRange)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-white/50 uppercase tracking-wider">Total Sales</p>
-            <p className="text-3xl font-bold text-white count-up-animation">{totalStats.totalSales}</p>
+            <p className="text-sm text-white/50 uppercase tracking-wider">{uiText("Total Sales")}</p>
+            <p className="text-3xl font-bold text-white count-up-animation">{uiText(totalStats.totalSales)}</p>
           </div>
           <div className="w-px h-16 bg-futuristic-gold/30 mx-8" />
           <div className="text-right">
-            <p className="text-sm text-futuristic-gold uppercase tracking-wider font-medium">Total Revenue</p>
-            <p className="text-5xl font-bold text-futuristic-gold count-up-animation">
-              AED {totalStats.totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            <p className="text-sm text-futuristic-gold uppercase tracking-wider font-medium">{uiText("Total Revenue")}</p>
+            <p className="text-5xl font-bold text-futuristic-gold count-up-animation">{uiText("AED ")}{uiText(totalStats.totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
             </p>
           </div>
         </div>
 
         {/* SECTION 3: Core Metric Cards */}
         <div className="grid grid-cols-5 gap-4">
-          {[
+          {uiText([
             { label: "Registrations", value: totalStats.registrations, icon: UserPlus, color: "cyan" },
             { label: "Renewals", value: totalStats.renewals, icon: RefreshCw, color: "green" },
             { label: "Retail / Services", value: totalStats.retailServices, icon: ShoppingBag, color: "purple" },
@@ -606,19 +600,17 @@ const FuturisticAnalyticsDashboard = () => {
                 "text-3xl font-bold mt-6 count-up-animation",
                 `text-futuristic-${metric.color}`
               )}>
-                {metric.value}
+                {uiText(metric.value)}
               </p>
-              <p className="text-sm text-white/60 mt-1">{metric.label}</p>
-              <span className="inline-block mt-3 px-2 py-0.5 text-[10px] font-medium bg-white/5 rounded-full text-white/40">
-                This Month
-              </span>
+              <p className="text-sm text-white/60 mt-1">{uiText(metric.label)}</p>
+              <span className="inline-block mt-3 px-2 py-0.5 text-[10px] font-medium bg-white/5 rounded-full text-white/40">{uiText("This Month")}</span>
             </div>
-          ))}
+          )))}
         </div>
 
         {/* SECTION 4: Lifetime Summary Strip */}
         <div className="h-[80px] glass-card rounded-xl flex items-center justify-between px-8">
-          {[
+          {uiText([
             { label: "Total Registrations", value: lifetimeStats.totalRegistrations },
             { label: "Total Renewals", value: lifetimeStats.totalRenewals },
             { label: "Retail / Other", value: lifetimeStats.retailOther },
@@ -627,19 +619,19 @@ const FuturisticAnalyticsDashboard = () => {
           ].map((stat, idx, arr) => (
             <div key={idx} className="flex items-center">
               <div className="text-center">
-                <p className="text-2xl font-bold text-white">{stat.value}</p>
-                <p className="text-xs text-white/40 mt-1">{stat.label}</p>
+                <p className="text-2xl font-bold text-white">{uiText(stat.value)}</p>
+                <p className="text-xs text-white/40 mt-1">{uiText(stat.label)}</p>
               </div>
-              {idx < arr.length - 1 && (
+              {uiText(idx < arr.length - 1 && (
                 <div className="w-px h-10 bg-white/10 mx-8" />
-              )}
+              ))}
             </div>
-          ))}
+          )))}
         </div>
 
         {/* SECTION 5: Zone Performance Grid */}
         <div className="grid grid-cols-4 gap-4">
-          {zoneData.map((zone) => (
+          {uiText(zoneData.map((zone) => (
             <div
               key={zone.zone}
               className={cn(
@@ -653,40 +645,39 @@ const FuturisticAnalyticsDashboard = () => {
                 getZoneAccent(zone.zone),
                 "shadow-[0_0_15px_currentColor]"
               )}>
-                {getZoneIcon(zone.zone)}
+                {uiText(getZoneIcon(zone.zone))}
               </div>
               
               <div className="mt-12">
-                <p className="text-sm font-medium text-white/80">{formatZoneName(zone.zone)}</p>
-                <p className="text-xs text-white/40 mt-0.5">{zone.transactionCount} sales</p>
-                <p className={cn("text-2xl font-bold mt-2", getZoneAccent(zone.zone).split(' ')[0])}>
-                  AED {zone.revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                <p className="text-sm font-medium text-white/80">{uiText(formatZoneName(zone.zone))}</p>
+                <p className="text-xs text-white/40 mt-0.5">{uiText(zone.transactionCount)}{uiText(" sales")}</p>
+                <p className={cn("text-2xl font-bold mt-2", getZoneAccent(zone.zone).split(' ')[0])}>{uiText("AED ")}{uiText(zone.revenue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 }))}
                 </p>
                 
                 <div className="flex items-center gap-3 mt-3">
                   <div className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-futuristic-green" />
-                    <span className="text-xs text-white/50">{zone.newCount || Math.floor(zone.transactionCount * 0.3)} new</span>
+                    <span className="text-xs text-white/50">{uiText(zone.newCount || Math.floor(zone.transactionCount * 0.3))}{uiText(" new")}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-futuristic-cyan" />
-                    <span className="text-xs text-white/50">{zone.renewCount || Math.floor(zone.transactionCount * 0.7)} renew</span>
+                    <span className="text-xs text-white/50">{uiText(zone.renewCount || Math.floor(zone.transactionCount * 0.7))}{uiText(" renew")}</span>
                   </div>
                 </div>
               </div>
             </div>
-          ))}
+          )))}
         </div>
 
         {/* SECTION 6: Analytics Charts */}
         <div className="grid grid-cols-5 gap-6">
           <div className="col-span-3 futuristic-card rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Monthly Sales Trend</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">{uiText("Monthly Sales Trend")}</h3>
             <FuturisticRevenueTrendChart data={dailyData} />
           </div>
           
           <div className="col-span-2 futuristic-card rounded-xl p-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Revenue by Zone</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">{uiText("Revenue by Zone")}</h3>
             <FuturisticZoneBarChart data={zoneData} />
           </div>
         </div>

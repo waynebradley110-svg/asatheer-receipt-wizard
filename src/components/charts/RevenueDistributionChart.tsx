@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 
 interface ZoneData {
@@ -26,6 +28,7 @@ const COLORS = [
 ];
 
 const RevenueDistributionChart = ({ data }: RevenueDistributionChartProps) => {
+  const { t: uiText } = useTranslation();
   const totalRevenue = data.reduce((sum, zone) => sum + zone.revenue, 0);
 
   const chartData = data
@@ -59,7 +62,7 @@ const RevenueDistributionChart = ({ data }: RevenueDistributionChartProps) => {
         dominantBaseline="central"
         className="text-xs font-semibold"
       >
-        {`${percentage}%`}
+        {uiText(`${percentage}%`)}
       </text>
     );
   };
@@ -72,14 +75,14 @@ const RevenueDistributionChart = ({ data }: RevenueDistributionChartProps) => {
           cx="50%"
           cy="50%"
           labelLine={false}
-          label={renderCustomLabel}
+          label={uiText(renderCustomLabel)}
           outerRadius={150}
           fill="#8884d8"
           dataKey="value"
         >
-          {chartData.map((entry, index) => (
+          {uiText(chartData.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-          ))}
+          )))}
         </Pie>
         <Tooltip
           contentStyle={{

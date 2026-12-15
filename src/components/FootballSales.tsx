@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +33,7 @@ interface FootballSale {
 }
 
 export function FootballSales() {
+  const { t: uiText } = useTranslation();
   const [sales, setSales] = useState<FootballSale[]>([]);
   const [formData, setFormData] = useState({
     description: "",
@@ -75,7 +78,7 @@ export function FootballSales() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      toast.error("Failed to load football sales");
+      toast.error(uiText("Failed to load football sales"));
       return;
     }
 
@@ -117,7 +120,7 @@ export function FootballSales() {
     
     const element = document.getElementById('football-export-report');
     if (!element) {
-      toast.error("Report not ready");
+      toast.error(uiText("Report not ready"));
       setShowExportView(false);
       return;
     }
@@ -136,11 +139,11 @@ export function FootballSales() {
       link.href = canvas.toDataURL('image/png');
       link.click();
       toast.dismiss();
-      toast.success("Report exported successfully");
+      toast.success(uiText("Report exported successfully"));
     } catch (error) {
       console.error("Export error:", error);
       toast.dismiss();
-      toast.error("Failed to export report");
+      toast.error(uiText("Failed to export report"));
     } finally {
       setShowExportView(false);
     }
@@ -157,12 +160,12 @@ export function FootballSales() {
     const cardAmount = parseFloat(formData.card_amount || "0");
 
     if (!formData.description.trim()) {
-      toast.error("Please enter description");
+      toast.error(uiText("Please enter description"));
       return;
     }
 
     if (cashAmount === 0 && cardAmount === 0) {
-      toast.error("Please enter at least cash or card amount");
+      toast.error(uiText("Please enter at least cash or card amount"));
       return;
     }
 
@@ -175,7 +178,7 @@ export function FootballSales() {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       
       if (authError || !user) {
-        toast.error("Authentication required. Please log in.");
+        toast.error(uiText("Authentication required. Please log in."));
         console.error("[FOOTBALL SALES] Auth error:", authError);
         return;
       }
@@ -204,7 +207,7 @@ export function FootballSales() {
       }
 
       console.log("[FOOTBALL SALES] ✅ Sale recorded successfully to football_sales table");
-      toast.success("⚽ Football court sale recorded successfully!");
+      toast.success(uiText("⚽ Football court sale recorded successfully!"));
       setFormData({
         description: "",
         cash_amount: "",
@@ -216,7 +219,7 @@ export function FootballSales() {
       fetchSales();
     } catch (error) {
       console.error("Error recording sale:", error);
-      toast.error("Failed to record sale. Please try again.");
+      toast.error(uiText("Failed to record sale. Please try again."));
     }
   };
 
@@ -229,12 +232,12 @@ export function FootballSales() {
       
       if (error) throw error;
       
-      toast.success("Sale deleted successfully");
+      toast.success(uiText("Sale deleted successfully"));
       fetchSales();
       setDeletingSale(null);
     } catch (error) {
       console.error('Error deleting sale:', error);
-      toast.error("Failed to delete sale");
+      toast.error(uiText("Failed to delete sale"));
     }
   };
 
@@ -258,11 +261,11 @@ export function FootballSales() {
     const cardAmount = parseFloat(editForm.card_amount || "0");
 
     if (!editForm.description.trim()) {
-      toast.error("Please enter description");
+      toast.error(uiText("Please enter description"));
       return;
     }
     if (cashAmount === 0 && cardAmount === 0) {
-      toast.error("Please enter at least cash or card amount");
+      toast.error(uiText("Please enter at least cash or card amount"));
       return;
     }
 
@@ -282,12 +285,12 @@ export function FootballSales() {
 
       if (error) throw error;
 
-      toast.success("Sale updated successfully");
+      toast.success(uiText("Sale updated successfully"));
       setEditingSale(null);
       fetchSales();
     } catch (error) {
       console.error("Error updating sale:", error);
-      toast.error("Failed to update sale");
+      toast.error(uiText("Failed to update sale"));
     } finally {
       setSavingEdit(false);
     }
@@ -304,19 +307,15 @@ export function FootballSales() {
                 <Trophy className="h-6 w-6 text-[hsl(var(--football-foreground))]" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold">⚽ Football Court Sales</h2>
-                <p className="text-muted-foreground">Record football court rentals and tournament entries</p>
+                <h2 className="text-2xl font-bold">{uiText("⚽ Football Court Sales")}</h2>
+                <p className="text-muted-foreground">{uiText("Record football court rentals and tournament entries")}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 no-print">
               <Button variant="outline" size="sm" onClick={handleExportPDF}>
-                <FileDown className="h-4 w-4 mr-2" />
-                Export PDF
-              </Button>
+                <FileDown className="h-4 w-4 mr-2" />{uiText("Export PDF")}</Button>
               <Button variant="outline" size="sm" onClick={handlePrint}>
-                <Printer className="h-4 w-4 mr-2" />
-                Print
-              </Button>
+                <Printer className="h-4 w-4 mr-2" />{uiText("Print")}</Button>
             </div>
           </div>
         </CardHeader>
@@ -326,34 +325,31 @@ export function FootballSales() {
       <div className="grid gap-4 md:grid-cols-3">
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Today's Cash</CardTitle>
+            <CardTitle className="text-sm font-medium">{uiText("Today's Cash")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              {dailyTotals.cash.toFixed(2)} AED
-            </div>
+              {uiText(dailyTotals.cash.toFixed(2))}{uiText(" AED")}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Today's Card</CardTitle>
+            <CardTitle className="text-sm font-medium">{uiText("Today's Card")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-600">
-              {dailyTotals.card.toFixed(2)} AED
-            </div>
+              {uiText(dailyTotals.card.toFixed(2))}{uiText(" AED")}</div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">Today's Total</CardTitle>
+            <CardTitle className="text-sm font-medium">{uiText("Today's Total")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-primary">
-              {dailyTotals.total.toFixed(2)} AED
-            </div>
+              {uiText(dailyTotals.total.toFixed(2))}{uiText(" AED")}</div>
           </CardContent>
         </Card>
       </div>
@@ -362,15 +358,13 @@ export function FootballSales() {
       <Card className="border-[hsl(var(--football))]/30 bg-[hsl(var(--football-light))]/30">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-[hsl(var(--football))]" />
-            Record New Football Court Sale
-          </CardTitle>
+            <Trophy className="h-5 w-5 text-[hsl(var(--football))]" />{uiText("Record New Football Court Sale")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="sale_date">Date *</Label>
+                <Label htmlFor="sale_date">{uiText("Date *")}</Label>
                 <Input
                   id="sale_date"
                   type="date"
@@ -381,18 +375,18 @@ export function FootballSales() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description *</Label>
+                <Label htmlFor="description">{uiText("Description *")}</Label>
                 <Input
                   id="description"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="e.g., Court Rental - 2 hours, Tournament Entry"
+                  placeholder={uiText("e.g., Court Rental - 2 hours, Tournament Entry")}
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cash_amount">Cash Amount (AED)</Label>
+                <Label htmlFor="cash_amount">{uiText("Cash Amount (AED)")}</Label>
                 <Input
                   id="cash_amount"
                   type="number"
@@ -400,12 +394,12 @@ export function FootballSales() {
                   min="0"
                   value={formData.cash_amount}
                   onChange={(e) => setFormData({ ...formData, cash_amount: e.target.value })}
-                  placeholder="0.00"
+                  placeholder={uiText("0.00")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="card_amount">Card Amount (AED)</Label>
+                <Label htmlFor="card_amount">{uiText("Card Amount (AED)")}</Label>
                 <Input
                   id="card_amount"
                   type="number"
@@ -413,42 +407,39 @@ export function FootballSales() {
                   min="0"
                   value={formData.card_amount}
                   onChange={(e) => setFormData({ ...formData, card_amount: e.target.value })}
-                  placeholder="0.00"
+                  placeholder={uiText("0.00")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Total Amount</Label>
+                <Label>{uiText("Total Amount")}</Label>
                 <div className="text-2xl font-bold text-primary">
-                  {(parseFloat(formData.cash_amount || "0") + parseFloat(formData.card_amount || "0")).toFixed(2)} AED
-                </div>
+                  {uiText((parseFloat(formData.cash_amount || "0") + parseFloat(formData.card_amount || "0")).toFixed(2))}{uiText(" AED")}</div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cashier_name">Cashier Name</Label>
+                <Label htmlFor="cashier_name">{uiText("Cashier Name")}</Label>
                 <Input
                   id="cashier_name"
                   value={formData.cashier_name}
                   onChange={(e) => setFormData({ ...formData, cashier_name: e.target.value })}
-                  placeholder="Optional"
+                  placeholder={uiText("Optional")}
                 />
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="notes">Notes</Label>
+                <Label htmlFor="notes">{uiText("Notes")}</Label>
                 <Input
                   id="notes"
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  placeholder="Optional"
+                  placeholder={uiText("Optional")}
                 />
               </div>
             </div>
 
             <Button type="submit" className="w-full bg-[hsl(var(--football))] hover:bg-[hsl(var(--football))]/90 text-[hsl(var(--football-foreground))]">
-              <Trophy className="h-4 w-4 mr-2" />
-              Record Football Court Sale
-            </Button>
+              <Trophy className="h-4 w-4 mr-2" />{uiText("Record Football Court Sale")}</Button>
           </form>
         </CardContent>
       </Card>
@@ -457,13 +448,13 @@ export function FootballSales() {
       <Card>
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <CardTitle>Sales History</CardTitle>
+            <CardTitle>{uiText("Sales History")}</CardTitle>
             <div className="flex items-center gap-2 no-print">
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" size="sm" className="gap-2">
                     <Calendar className="h-4 w-4" />
-                    {format(dateRange.from, "MMM dd")} - {format(dateRange.to, "MMM dd, yyyy")}
+                    {uiText(format(dateRange.from, "MMM dd"))}{uiText(" - ")}{uiText(format(dateRange.to, "MMM dd, yyyy"))}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="end">
@@ -489,33 +480,30 @@ export function FootballSales() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Cash</TableHead>
-                <TableHead>Card</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Cashier</TableHead>
-                <TableHead>Notes</TableHead>
-                {isAdmin && <TableHead>Actions</TableHead>}
+                <TableHead>{uiText("Date")}</TableHead>
+                <TableHead>{uiText("Description")}</TableHead>
+                <TableHead>{uiText("Cash")}</TableHead>
+                <TableHead>{uiText("Card")}</TableHead>
+                <TableHead>{uiText("Total")}</TableHead>
+                <TableHead>{uiText("Cashier")}</TableHead>
+                <TableHead>{uiText("Notes")}</TableHead>
+                {uiText(isAdmin && <TableHead>{uiText("Actions")}</TableHead>)}
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredSales.map((sale) => (
                 <TableRow key={sale.id}>
-                  <TableCell>{format(new Date(sale.sale_date), "dd/MM/yyyy")}</TableCell>
+                  <TableCell>{uiText(format(new Date(sale.sale_date), "dd/MM/yyyy"))}</TableCell>
                   <TableCell>{sale.description}</TableCell>
                   <TableCell className="font-semibold text-green-600">
-                    {Number(sale.cash_amount || 0).toFixed(2)} AED
-                  </TableCell>
+                    {uiText(Number(sale.cash_amount || 0).toFixed(2))}{uiText(" AED")}</TableCell>
                   <TableCell className="font-semibold text-blue-600">
-                    {Number(sale.card_amount || 0).toFixed(2)} AED
-                  </TableCell>
+                    {uiText(Number(sale.card_amount || 0).toFixed(2))}{uiText(" AED")}</TableCell>
                   <TableCell className="font-semibold">
-                    {Number(sale.total_amount).toFixed(2)} AED
-                  </TableCell>
+                    {uiText(Number(sale.total_amount).toFixed(2))}{uiText(" AED")}</TableCell>
                   <TableCell>{sale.cashier_name || "-"}</TableCell>
                   <TableCell>{sale.notes || "-"}</TableCell>
-                  {isAdmin && (
+                  {uiText(isAdmin && (
                     <TableCell>
                       <div className="flex items-center gap-2">
                       <Button variant="outline" size="sm" onClick={() => openEditDialog(sale)}>
@@ -530,45 +518,39 @@ export function FootballSales() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Sale</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Are you sure you want to delete this sale record? This action cannot be undone.
-                            </AlertDialogDescription>
+                            <AlertDialogTitle>{uiText("Delete Sale")}</AlertDialogTitle>
+                            <AlertDialogDescription>{uiText("Are you sure you want to delete this sale record? This action cannot be undone.")}</AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>{uiText("Cancel")}</AlertDialogCancel>
                             <AlertDialogAction
                               onClick={() => handleDeleteSale(sale.id)}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            >
-                              Delete
-                            </AlertDialogAction>
+                            >{uiText("Delete")}</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
                       </div>
                     </TableCell>
-                  )}
+                  ))}
 
                 </TableRow>
               ))}
-              {filteredSales.length === 0 && (
+              {uiText(filteredSales.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground">
-                    No sales recorded for the selected period
-                  </TableCell>
+                  <TableCell colSpan={8} className="text-center text-muted-foreground">{uiText("No sales recorded for the selected period")}</TableCell>
                 </TableRow>
-              )}
+              ))}
               {/* Totals Row */}
-              {filteredSales.length > 0 && (
+              {uiText(filteredSales.length > 0 && (
                 <TableRow className="bg-muted/50 font-semibold">
-                  <TableCell colSpan={2}>Period Total ({filteredSales.length} sales)</TableCell>
-                  <TableCell className="text-green-600">{filteredTotals.cash.toFixed(2)} AED</TableCell>
-                  <TableCell className="text-blue-600">{filteredTotals.card.toFixed(2)} AED</TableCell>
-                  <TableCell>{filteredTotals.total.toFixed(2)} AED</TableCell>
+                  <TableCell colSpan={2}>{uiText("Period Total (")}{uiText(filteredSales.length)}{uiText(" sales)")}</TableCell>
+                  <TableCell className="text-green-600">{uiText(filteredTotals.cash.toFixed(2))}{uiText(" AED")}</TableCell>
+                  <TableCell className="text-blue-600">{uiText(filteredTotals.card.toFixed(2))}{uiText(" AED")}</TableCell>
+                  <TableCell>{uiText(filteredTotals.total.toFixed(2))}{uiText(" AED")}</TableCell>
                   <TableCell colSpan={isAdmin ? 3 : 2}></TableCell>
                 </TableRow>
-              )}
+              ))}
             </TableBody>
           </Table>
         </CardContent>
@@ -578,12 +560,12 @@ export function FootballSales() {
       <Dialog open={!!editingSale} onOpenChange={(open) => !open && setEditingSale(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Football Sale</DialogTitle>
+            <DialogTitle>{uiText("Edit Football Sale")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleUpdateSale} className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="edit_sale_date">Date *</Label>
+                <Label htmlFor="edit_sale_date">{uiText("Date *")}</Label>
                 <Input
                   id="edit_sale_date"
                   type="date"
@@ -593,7 +575,7 @@ export function FootballSales() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_description">Description *</Label>
+                <Label htmlFor="edit_description">{uiText("Description *")}</Label>
                 <Input
                   id="edit_description"
                   value={editForm.description}
@@ -602,7 +584,7 @@ export function FootballSales() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_cash">Cash Amount (AED)</Label>
+                <Label htmlFor="edit_cash">{uiText("Cash Amount (AED)")}</Label>
                 <Input
                   id="edit_cash"
                   type="number"
@@ -613,7 +595,7 @@ export function FootballSales() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_card">Card Amount (AED)</Label>
+                <Label htmlFor="edit_card">{uiText("Card Amount (AED)")}</Label>
                 <Input
                   id="edit_card"
                   type="number"
@@ -624,7 +606,7 @@ export function FootballSales() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_cashier">Cashier Name</Label>
+                <Label htmlFor="edit_cashier">{uiText("Cashier Name")}</Label>
                 <Input
                   id="edit_cashier"
                   value={editForm.cashier_name}
@@ -632,7 +614,7 @@ export function FootballSales() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit_notes">Notes</Label>
+                <Label htmlFor="edit_notes">{uiText("Notes")}</Label>
                 <Input
                   id="edit_notes"
                   value={editForm.notes}
@@ -640,18 +622,14 @@ export function FootballSales() {
                 />
               </div>
             </div>
-            <div className="text-sm text-muted-foreground">
-              New Total:{" "}
+            <div className="text-sm text-muted-foreground">{uiText("New Total:")}{uiText(" ")}
               <span className="font-bold text-primary">
-                {(parseFloat(editForm.cash_amount || "0") + parseFloat(editForm.card_amount || "0")).toFixed(2)} AED
-              </span>
+                {uiText((parseFloat(editForm.cash_amount || "0") + parseFloat(editForm.card_amount || "0")).toFixed(2))}{uiText(" AED")}</span>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setEditingSale(null)}>
-                Cancel
-              </Button>
+              <Button type="button" variant="outline" onClick={() => setEditingSale(null)}>{uiText("Cancel")}</Button>
               <Button type="submit" disabled={savingEdit}>
-                {savingEdit ? "Saving..." : "Save Changes"}
+                {uiText(savingEdit ? "Saving..." : "Save Changes")}
               </Button>
             </DialogFooter>
           </form>
@@ -661,19 +639,15 @@ export function FootballSales() {
 
 
       {/* Print View - shown during print using portal with print-root */}
-      {showPrintView && createPortal(
+      {uiText(showPrintView && createPortal(
         <div className="fixed inset-0 z-[99999] bg-white overflow-auto print-root">
           <div className="no-print sticky top-0 bg-white border-b p-4 flex justify-between items-center shadow-sm">
-            <span className="font-semibold text-lg">⚽ Football Sales Report Preview</span>
+            <span className="font-semibold text-lg">{uiText("⚽ Football Sales Report Preview")}</span>
             <div className="flex gap-2">
               <Button onClick={() => window.print()} className="bg-[hsl(var(--football))] hover:bg-[hsl(var(--football))]/90">
-                <Printer className="h-4 w-4 mr-2" />
-                Print Now
-              </Button>
+                <Printer className="h-4 w-4 mr-2" />{uiText("Print Now")}</Button>
               <Button variant="outline" onClick={() => setShowPrintView(false)}>
-                <X className="h-4 w-4 mr-2" />
-                Close
-              </Button>
+                <X className="h-4 w-4 mr-2" />{uiText("Close")}</Button>
             </div>
           </div>
           <PrintableFootballReport
@@ -686,10 +660,10 @@ export function FootballSales() {
           />
         </div>,
         document.body
-      )}
+      ))}
 
       {/* Export View - positioned off-screen but visible for html2canvas */}
-      {showExportView && (
+      {uiText(showExportView && (
         <div 
           id="football-export-report" 
           className="fixed bg-white"
@@ -704,7 +678,7 @@ export function FootballSales() {
             totalRevenue={filteredTotals.total}
           />
         </div>
-      )}
+      ))}
     </div>
   );
 }

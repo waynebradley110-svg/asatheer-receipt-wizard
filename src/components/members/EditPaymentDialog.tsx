@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { getGenericError } from "@/lib/errorUtils";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
@@ -55,6 +57,7 @@ export function EditPaymentDialog({
   onOpenChange,
   onSuccess 
 }: EditPaymentDialogProps) {
+  const { t: uiText } = useTranslation();
   const [payments, setPayments] = useState<PaymentReceipt[]>([]);
   const [selectedPayment, setSelectedPayment] = useState("");
   const [newPaymentMethod, setNewPaymentMethod] = useState("");
@@ -93,7 +96,7 @@ export function EditPaymentDialog({
       .limit(20);
 
     if (error) {
-      toast.error("Error fetching payments");
+      toast.error(uiText("Error fetching payments"));
     } else {
       setPayments(data || []);
     }
@@ -114,7 +117,7 @@ export function EditPaymentDialog({
 
   const verifyAndRun = async () => {
     if (!passwordValue) {
-      toast.error("Enter the admin password");
+      toast.error(uiText("Enter the admin password"));
       return;
     }
     setVerifying(true);
@@ -123,7 +126,7 @@ export function EditPaymentDialog({
         body: { password: passwordValue },
       });
       if (error || !data?.ok) {
-        toast.error("Incorrect password");
+        toast.error(uiText("Incorrect password"));
         return;
       }
       cachedGrant = { expiresAt: new Date(data.expiresAt).getTime() };
@@ -134,7 +137,7 @@ export function EditPaymentDialog({
         setPendingAction(null);
       }
     } catch {
-      toast.error("Could not verify password");
+      toast.error(uiText("Could not verify password"));
     } finally {
       setVerifying(false);
     }
@@ -150,7 +153,7 @@ export function EditPaymentDialog({
 
   const performUpdate = async () => {
     if (!selectedPayment) {
-      toast.error("Please select a payment to edit");
+      toast.error(uiText("Please select a payment to edit"));
       return;
     }
     const payment = payments.find(p => p.id === selectedPayment);
@@ -158,7 +161,7 @@ export function EditPaymentDialog({
 
     const amount = parseFloat(newAmount);
     if (isNaN(amount) || amount <= 0) {
-      toast.error("Please enter a valid amount");
+      toast.error(uiText("Please enter a valid amount"));
       return;
     }
 
@@ -191,12 +194,12 @@ export function EditPaymentDialog({
         }]);
       }
 
-      toast.success("Payment updated successfully");
+      toast.success(uiText("Payment updated successfully"));
       onOpenChange(false);
       resetForm();
       onSuccess?.();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error updating payment"));
+      toast.error(uiText(getGenericError(error, "Error updating payment")));
     } finally {
       setLoading(false);
     }
@@ -223,12 +226,12 @@ export function EditPaymentDialog({
         description: `Payment deleted for ${memberName} (${getZoneLabel(payment.zone)}): ${payment.amount} AED via ${payment.payment_method}`,
       }]);
 
-      toast.success("Payment deleted");
+      toast.success(uiText("Payment deleted"));
       setSelectedPayment("");
       await fetchPayments();
       onSuccess?.();
     } catch (error: any) {
-      toast.error(getGenericError(error, "Error deleting payment"));
+      toast.error(uiText(getGenericError(error, "Error deleting payment")));
     } finally {
       setLoading(false);
     }
@@ -254,57 +257,56 @@ export function EditPaymentDialog({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Edit className="h-5 w-5" />
-              Edit Payment - {memberName}
+              <Edit className="h-5 w-5" />{uiText("Edit Payment - ")}{uiText(memberName)}
             </DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label>Select Payment to Edit *</Label>
+              <Label>{uiText("Select Payment to Edit *")}</Label>
               <Select 
                 value={selectedPayment} 
                 onValueChange={setSelectedPayment}
                 disabled={fetchingPayments}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder={fetchingPayments ? "Loading..." : "Choose payment"} />
+                  <SelectValue placeholder={uiText(fetchingPayments ? "Loading..." : "Choose payment")} />
                 </SelectTrigger>
                 <SelectContent>
-                  {payments.length === 0 ? (
-                    <SelectItem value="none" disabled>No payments found</SelectItem>
+                  {uiText(payments.length === 0 ? (
+                    <SelectItem value="none" disabled>{uiText("No payments found")}</SelectItem>
                   ) : (
                     payments.map((payment) => (
                       <SelectItem key={payment.id} value={payment.id}>
-                        {format(new Date(payment.created_at), 'dd/MM/yyyy')} - {payment.amount} AED ({payment.payment_method}) - {getZoneLabel(payment.zone)}
+                        {uiText(format(new Date(payment.created_at), 'dd/MM/yyyy'))}{uiText(" - ")}{uiText(payment.amount)}{uiText(" AED (")}{uiText(payment.payment_method)}{uiText(") - ")}{uiText(getZoneLabel(payment.zone))}
                       </SelectItem>
                     ))
-                  )}
+                  ))}
                 </SelectContent>
               </Select>
             </div>
 
-            {selectedPayment && (
+            {uiText(selectedPayment && (
               <>
                 <div className="space-y-2">
-                  <Label>Payment Method *</Label>
+                  <Label>{uiText("Payment Method *")}</Label>
                   <Select
                     value={newPaymentMethod}
                     onValueChange={setNewPaymentMethod}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select method" />
+                      <SelectValue placeholder={uiText("Select method")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="cash">Cash</SelectItem>
-                      <SelectItem value="card">Card</SelectItem>
-                      <SelectItem value="online">Online</SelectItem>
+                      <SelectItem value="cash">{uiText("Cash")}</SelectItem>
+                      <SelectItem value="card">{uiText("Card")}</SelectItem>
+                      <SelectItem value="online">{uiText("Online")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Amount (AED) *</Label>
+                  <Label>{uiText("Amount (AED) *")}</Label>
                   <div className="relative">
                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -313,19 +315,18 @@ export function EditPaymentDialog({
                       min="0"
                       value={newAmount}
                       onChange={(e) => setNewAmount(e.target.value)}
-                      placeholder="0.00"
+                      placeholder={uiText("0.00")}
                       className="pl-9"
                     />
                   </div>
                 </div>
 
                 <div className="bg-muted/50 rounded-lg p-3 text-sm">
-                  <p className="text-muted-foreground">
-                    Original: {payments.find(p => p.id === selectedPayment)?.amount} AED via {payments.find(p => p.id === selectedPayment)?.payment_method}
+                  <p className="text-muted-foreground">{uiText("Original: ")}{uiText(payments.find(p => p.id === selectedPayment)?.amount)}{uiText(" AED via ")}{uiText(payments.find(p => p.id === selectedPayment)?.payment_method)}
                   </p>
                 </div>
               </>
-            )}
+            ))}
 
             <div className="flex gap-2">
               <Button 
@@ -334,9 +335,9 @@ export function EditPaymentDialog({
                 disabled={loading || !selectedPayment}
               >
                 <Lock className="h-3.5 w-3.5 mr-1" />
-                {loading ? "Updating..." : "Update Payment"}
+                {uiText(loading ? "Updating..." : "Update Payment")}
               </Button>
-              {selectedPayment && (
+              {uiText(selectedPayment && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
@@ -349,23 +350,19 @@ export function EditPaymentDialog({
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete this payment?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This permanently removes the payment record and will affect financial reports. The admin password will be required.
-                      </AlertDialogDescription>
+                      <AlertDialogTitle>{uiText("Delete this payment?")}</AlertDialogTitle>
+                      <AlertDialogDescription>{uiText("This permanently removes the payment record and will affect financial reports. The admin password will be required.")}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{uiText("Cancel")}</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => requestPassword("delete")}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      >
-                        Delete
-                      </AlertDialogAction>
+                      >{uiText("Delete")}</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-              )}
+              ))}
             </div>
           </form>
         </DialogContent>
@@ -375,27 +372,21 @@ export function EditPaymentDialog({
         <DialogContent className="max-w-sm">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Lock className="h-4 w-4" />
-              Admin password required
-            </DialogTitle>
-            <DialogDescription>
-              Enter the admin password to {pendingAction === "delete" ? "delete" : "update"} this payment.
-            </DialogDescription>
+              <Lock className="h-4 w-4" />{uiText("Admin password required")}</DialogTitle>
+            <DialogDescription>{uiText("Enter the admin password to ")}{uiText(pendingAction === "delete" ? "delete" : "update")}{uiText(" this payment.")}</DialogDescription>
           </DialogHeader>
           <Input
             type="password"
             value={passwordValue}
             onChange={(e) => setPasswordValue(e.target.value)}
-            placeholder="Password"
+            placeholder={uiText("Password")}
             autoFocus
             onKeyDown={(e) => { if (e.key === "Enter") verifyAndRun(); }}
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPasswordOpen(false)} disabled={verifying}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setPasswordOpen(false)} disabled={verifying}>{uiText("Cancel")}</Button>
             <Button onClick={verifyAndRun} disabled={verifying}>
-              {verifying ? "Verifying..." : "Confirm"}
+              {uiText(verifying ? "Verifying..." : "Confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +18,7 @@ interface ZoneStats {
 }
 
 export function ZoneAnalysis() {
+  const { t: uiText } = useTranslation();
   const [zoneStats, setZoneStats] = useState<ZoneStats[]>([]);
 
   useEffect(() => {
@@ -105,13 +108,13 @@ export function ZoneAnalysis() {
           <BarChart3 className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold">Advanced Zone Analysis</h2>
-          <p className="text-muted-foreground">Detailed performance by zone</p>
+          <h2 className="text-2xl font-bold">{uiText("Advanced Zone Analysis")}</h2>
+          <p className="text-muted-foreground">{uiText("Detailed performance by zone")}</p>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {zoneStats.map((stat) => {
+        {uiText(zoneStats.map((stat) => {
           const ZoneIcon = getZoneIcon(stat.zone);
           const colorScheme = getZoneColor(stat.zone);
           
@@ -159,7 +162,7 @@ export function ZoneAnalysis() {
                         )}
                       />
                     </div>
-                    <CardTitle className="text-lg">{formatZoneName(stat.zone)}</CardTitle>
+                    <CardTitle className="text-lg">{uiText(formatZoneName(stat.zone))}</CardTitle>
                   </div>
                   <Badge 
                     variant={stat.activeMembers > 10 ? "default" : "secondary"}
@@ -167,7 +170,7 @@ export function ZoneAnalysis() {
                       stat.activeMembers > 10 && "bg-accent/90 text-white"
                     )}
                   >
-                    {stat.activeMembers > 10 ? "High" : "Growing"}
+                    {uiText(stat.activeMembers > 10 ? "High" : "Growing")}
                   </Badge>
                 </div>
               </CardHeader>
@@ -176,45 +179,42 @@ export function ZoneAnalysis() {
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <DollarSign className="h-4 w-4" />
-                      <span>Total Revenue</span>
+                      <span>{uiText("Total Revenue")}</span>
                     </div>
                     <span className="font-bold text-accent">
-                      {stat.totalRevenue.toFixed(2)} AED
-                    </span>
+                      {uiText(stat.totalRevenue.toFixed(2))}{uiText(" AED")}</span>
                   </div>
 
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Users className="h-4 w-4" />
-                    <span>Active Members</span>
+                    <span>{uiText("Active Members")}</span>
                   </div>
                   <span className="font-semibold">
-                    {stat.activeMembers} / {stat.totalMembers}
+                    {uiText(stat.activeMembers)}{uiText(" / ")}{uiText(stat.totalMembers)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <TrendingUp className="h-4 w-4" />
-                    <span>Avg Revenue/Member</span>
+                    <span>{uiText("Avg Revenue/Member")}</span>
                   </div>
                   <span className="font-semibold">
-                    {stat.averageRevenue.toFixed(2)} AED
-                  </span>
+                    {uiText(stat.averageRevenue.toFixed(2))}{uiText(" AED")}</span>
                 </div>
                 </div>
 
                 <div className="pt-2 border-t">
                   <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-                    <span>Occupancy Rate</span>
+                    <span>{uiText("Occupancy Rate")}</span>
                     <span className="font-semibold">
-                      {stat.totalMembers > 0 
+                      {uiText(stat.totalMembers > 0 
                         ? ((stat.activeMembers / stat.totalMembers) * 100).toFixed(1)
-                        : 0}%
-                    </span>
+                        : 0)}{uiText("%")}</span>
                   </div>
                   {/* Progress bar */}
-                  {stat.totalMembers > 0 && (
+                  {uiText(stat.totalMembers > 0 && (
                     <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                       <div 
                         className={cn(
@@ -227,12 +227,12 @@ export function ZoneAnalysis() {
                         style={{ width: `${(stat.activeMembers / stat.totalMembers) * 100}%` }}
                       />
                     </div>
-                  )}
+                  ))}
                 </div>
               </CardContent>
             </Card>
           );
-        })}
+        }))}
       </div>
     </div>
   );

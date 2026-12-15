@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +33,7 @@ const dayKey = (value: string) => {
 };
 
 export function TopCashDaysChart() {
+  const { t: uiText } = useTranslation();
   const [days, setDays] = useState<DayCash[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -137,39 +140,29 @@ export function TopCashDaysChart() {
             <Banknote className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <CardTitle>Highest Cash Days</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Top 10 days by cash collected across all zones (excludes VIP)
-            </p>
+            <CardTitle>{uiText("Highest Cash Days")}</CardTitle>
+            <p className="text-sm text-muted-foreground">{uiText("Top 10 days by cash collected across all zones (excludes VIP)")}</p>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        {loading ? (
-          <div className="h-[360px] flex items-center justify-center text-muted-foreground">
-            Loading…
-          </div>
+        {uiText(loading ? (
+          <div className="h-[360px] flex items-center justify-center text-muted-foreground">{uiText("Loading…")}</div>
         ) : !best ? (
-          <div className="h-[360px] flex items-center justify-center text-muted-foreground">
-            No cash sales recorded yet.
-          </div>
+          <div className="h-[360px] flex items-center justify-center text-muted-foreground">{uiText("No cash sales recorded yet.")}</div>
         ) : (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/30 p-4">
               <Trophy className="h-5 w-5 text-primary" />
               <div>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  Highest cash day
-                </p>
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">{uiText("Highest cash day")}</p>
                 <p className="text-lg font-semibold">
-                  {new Date(best.date).toLocaleDateString("en-US", {
+                  {uiText(new Date(best.date).toLocaleDateString("en-US", {
                     weekday: "long",
                     day: "numeric",
                     month: "long",
                     year: "numeric",
-                  })}{" "}
-                  — {best.total.toFixed(2)} AED
-                </p>
+                  }))}{uiText(" ")}{uiText("— ")}{uiText(best.total.toFixed(2))}{uiText(" AED")}</p>
               </div>
             </div>
 
@@ -214,41 +207,41 @@ export function TopCashDaysChart() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left text-muted-foreground">
-                    <th className="py-2 pr-4 font-medium">#</th>
-                    <th className="py-2 pr-4 font-medium">Date</th>
-                    <th className="py-2 pr-4 font-medium">Memberships</th>
-                    <th className="py-2 pr-4 font-medium">Cafe</th>
-                    <th className="py-2 pr-4 font-medium">Football</th>
-                    <th className="py-2 pr-4 font-medium">Massage</th>
-                    <th className="py-2 pr-4 font-medium">Events</th>
-                    <th className="py-2 font-medium">Total Cash</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("#")}</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("Date")}</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("Memberships")}</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("Cafe")}</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("Football")}</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("Massage")}</th>
+                    <th className="py-2 pr-4 font-medium">{uiText("Events")}</th>
+                    <th className="py-2 font-medium">{uiText("Total Cash")}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {topDays.map((d, i) => (
+                  {uiText(topDays.map((d, i) => (
                     <tr key={d.date} className="border-t border-border">
-                      <td className="py-2 pr-4 text-muted-foreground">{i + 1}</td>
+                      <td className="py-2 pr-4 text-muted-foreground">{uiText(i + 1)}</td>
                       <td className="py-2 pr-4">
-                        {new Date(d.date).toLocaleDateString("en-US", {
+                        {uiText(new Date(d.date).toLocaleDateString("en-US", {
                           weekday: "short",
                           day: "numeric",
                           month: "short",
                           year: "2-digit",
-                        })}
+                        }))}
                       </td>
-                      <td className="py-2 pr-4">{d.memberships.toFixed(2)}</td>
-                      <td className="py-2 pr-4">{d.cafe.toFixed(2)}</td>
-                      <td className="py-2 pr-4">{d.football.toFixed(2)}</td>
-                      <td className="py-2 pr-4">{d.massage.toFixed(2)}</td>
-                      <td className="py-2 pr-4">{d.events.toFixed(2)}</td>
-                      <td className="py-2 font-semibold">{d.total.toFixed(2)} AED</td>
+                      <td className="py-2 pr-4">{uiText(d.memberships.toFixed(2))}</td>
+                      <td className="py-2 pr-4">{uiText(d.cafe.toFixed(2))}</td>
+                      <td className="py-2 pr-4">{uiText(d.football.toFixed(2))}</td>
+                      <td className="py-2 pr-4">{uiText(d.massage.toFixed(2))}</td>
+                      <td className="py-2 pr-4">{uiText(d.events.toFixed(2))}</td>
+                      <td className="py-2 font-semibold">{uiText(d.total.toFixed(2))}{uiText(" AED")}</td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
           </div>
-        )}
+        ))}
       </CardContent>
     </Card>
   );

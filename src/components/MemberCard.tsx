@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useEffect, useRef } from "react";
 import JsBarcode from "jsbarcode";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,6 +22,7 @@ interface MemberCardProps {
 }
 
 export function MemberCard({ member }: MemberCardProps) {
+  const { t: uiText } = useTranslation();
   const barcodeRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -205,53 +208,49 @@ export function MemberCard({ member }: MemberCardProps) {
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          <QrCode className="h-4 w-4 mr-2" />
-          View Card
-        </Button>
+          <QrCode className="h-4 w-4 mr-2" />{uiText("View Card")}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Member Card</DialogTitle>
+          <DialogTitle>{uiText("Member Card")}</DialogTitle>
         </DialogHeader>
         
         <div id="printable-card">
           <div className="card" style={{ border: '2px solid #e5e7eb', borderRadius: '12px', padding: '20px' }}>
             <div className="header" style={{ textAlign: 'center', marginBottom: '20px', paddingBottom: '15px', borderBottom: '2px solid #e5e7eb' }}>
-              <div className="title" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '5px' }}>
-                ASATHEER SPORTS ACADEMY
-              </div>
-              <div style={{ fontSize: '12px', color: '#6b7280' }}>Membership Card</div>
+              <div className="title" style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '5px' }}>{uiText("ASATHEER SPORTS ACADEMY")}</div>
+              <div style={{ fontSize: '12px', color: '#6b7280' }}>{uiText("Membership Card")}</div>
             </div>
 
             <div style={{ marginBottom: '20px' }}>
               <div className="info-row" style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-                <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>Member ID:</span>
+                <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>{uiText("Member ID:")}</span>
                 <span className="value" style={{ fontWeight: '600', fontSize: '13px' }}>{member.member_id}</span>
               </div>
               <div className="info-row" style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-                <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>Name:</span>
+                <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>{uiText("Name:")}</span>
                 <span className="value" style={{ fontWeight: '600', fontSize: '13px' }}>{member.full_name}</span>
               </div>
               <div className="info-row" style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-                <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>Phone:</span>
+                <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>{uiText("Phone:")}</span>
                 <span className="value" style={{ fontWeight: '600', fontSize: '13px' }}>{member.phone_number}</span>
               </div>
-              {activeService && (
+              {uiText(activeService && (
                 <>
                   <div className="info-row" style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-                    <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>Zone:</span>
+                    <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>{uiText("Zone:")}</span>
                     <span className="value" style={{ fontWeight: '600', fontSize: '13px', textTransform: 'capitalize' }}>
-                      {activeService.zone.replace('_', ' ')}
+                      {uiText(activeService.zone.replace('_', ' '))}
                     </span>
                   </div>
                   <div className="info-row" style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f3f4f6' }}>
-                    <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>Expires:</span>
+                    <span className="label" style={{ color: '#6b7280', fontSize: '13px' }}>{uiText("Expires:")}</span>
                     <span className="value" style={{ fontWeight: '600', fontSize: '13px' }}>
-                      {new Date(activeService.expiry_date).toLocaleDateString()}
+                      {uiText(new Date(activeService.expiry_date).toLocaleDateString())}
                     </span>
                   </div>
                 </>
-              )}
+              ))}
             </div>
 
             <div className="barcode-container" style={{ marginTop: '20px', textAlign: 'center', padding: '15px', background: '#f9fafb', borderRadius: '8px' }}>
@@ -261,9 +260,7 @@ export function MemberCard({ member }: MemberCardProps) {
         </div>
 
         <Button onClick={handlePrint} className="w-full" size="lg">
-          <Printer className="h-4 w-4 mr-2" />
-          Print Card
-        </Button>
+          <Printer className="h-4 w-4 mr-2" />{uiText("Print Card")}</Button>
       </DialogContent>
     </Dialog>
   );

@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -20,6 +22,7 @@ export const WhatsAppButton = ({
   className,
   children 
 }: WhatsAppButtonProps) => {
+  const { t: uiText } = useTranslation();
   const handleClick = () => {
     // Remove any non-numeric characters from phone number
     const cleanPhone = phoneNumber.replace(/\D/g, '');
@@ -33,7 +36,7 @@ export const WhatsAppButton = ({
     // Open in new window
     window.open(whatsappUrl, '_blank');
     
-    toast.success("Opening WhatsApp...");
+    toast.success(uiText("Opening WhatsApp..."));
   };
 
   return (
@@ -44,7 +47,7 @@ export const WhatsAppButton = ({
       className={cn("gap-2", className)}
     >
       <MessageCircle className="h-4 w-4" />
-      {children || "WhatsApp"}
+      {uiText(children || "WhatsApp")}
     </Button>
   );
 };

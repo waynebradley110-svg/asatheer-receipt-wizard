@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ const sessionTypes = [
 ];
 
 export function CreateSessionDialog({ onCreated }: CreateSessionDialogProps) {
+  const { t: uiText } = useTranslation();
   const [open, setOpen] = useState(false);
   const [coaches, setCoaches] = useState<Coach[]>([]);
   const [loading, setLoading] = useState(false);
@@ -51,7 +54,7 @@ export function CreateSessionDialog({ onCreated }: CreateSessionDialogProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title || !form.session_type || !form.session_date || !form.start_time || !form.end_time) {
-      toast.error("Please fill all required fields");
+      toast.error(uiText("Please fill all required fields"));
       return;
     }
     setLoading(true);
@@ -68,10 +71,10 @@ export function CreateSessionDialog({ onCreated }: CreateSessionDialogProps) {
     });
     setLoading(false);
     if (error) {
-      toast.error("Failed to create session");
+      toast.error(uiText("Failed to create session"));
       console.error(error);
     } else {
-      toast.success("Session created!");
+      toast.success(uiText("Session created!"));
       setOpen(false);
       setForm({ title: "", session_type: "", session_date: "", start_time: "", end_time: "", coach_id: "", max_capacity: "10", zone: "", notes: "" });
       onCreated();
@@ -81,63 +84,63 @@ export function CreateSessionDialog({ onCreated }: CreateSessionDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2"><Plus className="h-4 w-4" /> New Session</Button>
+        <Button className="gap-2"><Plus className="h-4 w-4" />{uiText(" New Session")}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Create Session</DialogTitle>
+          <DialogTitle>{uiText("Create Session")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>Title *</Label>
-            <Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="e.g. Football 5v5" />
+            <Label>{uiText("Title *")}</Label>
+            <Input value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder={uiText("e.g. Football 5v5")} />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Type *</Label>
+              <Label>{uiText("Type *")}</Label>
               <Select value={form.session_type} onValueChange={v => setForm(f => ({ ...f, session_type: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={uiText("Select type")} /></SelectTrigger>
                 <SelectContent>
-                  {sessionTypes.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  {uiText(sessionTypes.map(t => <SelectItem key={t.value} value={t.value}>{uiText(t.label)}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Date *</Label>
+              <Label>{uiText("Date *")}</Label>
               <Input type="date" value={form.session_date} onChange={e => setForm(f => ({ ...f, session_date: e.target.value }))} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Start Time *</Label>
+              <Label>{uiText("Start Time *")}</Label>
               <Input type="time" value={form.start_time} onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))} />
             </div>
             <div className="space-y-2">
-              <Label>End Time *</Label>
+              <Label>{uiText("End Time *")}</Label>
               <Input type="time" value={form.end_time} onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Coach</Label>
+              <Label>{uiText("Coach")}</Label>
               <Select value={form.coach_id} onValueChange={v => setForm(f => ({ ...f, coach_id: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select coach" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={uiText("Select coach")} /></SelectTrigger>
                 <SelectContent>
-                  {coaches.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  {uiText(coaches.map(c => <SelectItem key={c.id} value={c.id}>{uiText(c.name)}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Max Capacity</Label>
+              <Label>{uiText("Max Capacity")}</Label>
               <Input type="number" value={form.max_capacity} onChange={e => setForm(f => ({ ...f, max_capacity: e.target.value }))} />
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Notes</Label>
-            <Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Optional notes..." />
+            <Label>{uiText("Notes")}</Label>
+            <Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder={uiText("Optional notes...")} />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Creating..." : "Create Session"}
+            {uiText(loading ? "Creating..." : "Create Session")}
           </Button>
         </form>
       </DialogContent>

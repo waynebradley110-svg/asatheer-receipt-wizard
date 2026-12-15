@@ -1,3 +1,5 @@
+import { useTranslation } from "@/i18n/LanguageProvider";
+import { translate as uiText } from "@/i18n/translate";
 import { shouldCountPayment } from "@/lib/revenueFilter";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,6 +8,7 @@ import { DollarSign, TrendingUp, TrendingDown, Receipt, CreditCard } from "lucid
 import { cn } from "@/lib/utils";
 
 const AccountsDashboard = () => {
+  const { t: uiText } = useTranslation();
   const [stats, setStats] = useState({
     totalRevenue: 0,
     totalCash: 0,
@@ -96,22 +99,17 @@ const AccountsDashboard = () => {
               <DollarSign className="h-8 w-8 text-accent" />
             </div>
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                Financial Hub
-              </h1>
-              <p className="text-muted-foreground text-lg mt-1">
-                Revenue tracking and financial reporting
-              </p>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{uiText("Financial Hub")}</h1>
+              <p className="text-muted-foreground text-lg mt-1">{uiText("Revenue tracking and financial reporting")}</p>
             </div>
           </div>
           
           <div className="text-right">
-            <p className="text-sm text-muted-foreground">Net Income</p>
+            <p className="text-sm text-muted-foreground">{uiText("Net Income")}</p>
             <p className={cn(
               "text-3xl font-bold",
               stats.netIncome >= 0 ? "text-accent" : "text-destructive"
-            )}>
-              AED {stats.netIncome.toFixed(2)}
+            )}>{uiText("AED ")}{uiText(stats.netIncome.toFixed(2))}
             </p>
           </div>
         </div>
@@ -140,7 +138,7 @@ const AccountsDashboard = () => {
             
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
+                {uiText(stat.title)}
               </CardTitle>
               <div 
                 className={cn(
@@ -156,7 +154,7 @@ const AccountsDashboard = () => {
             
             <CardContent>
               <div className="stat-number text-3xl font-bold mb-1">
-                {stat.value}
+                {uiText(stat.value)}
               </div>
               {stat.description && (
                 <p className="text-xs text-muted-foreground">
@@ -173,25 +171,19 @@ const AccountsDashboard = () => {
           <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 blur-2xl rounded-full" />
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base text-muted-foreground font-medium">
-                Cash Payments
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Physical currency transactions
-              </p>
+              <CardTitle className="text-base text-muted-foreground font-medium">{uiText("Cash Payments")}</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">{uiText("Physical currency transactions")}</p>
             </div>
             <div className="p-3 rounded-full bg-accent/10">
               <DollarSign className="h-6 w-6 text-accent" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="stat-number text-4xl font-bold text-accent mb-2">
-              AED {stats.totalCash.toFixed(2)}
+            <div className="stat-number text-4xl font-bold text-accent mb-2">{uiText("AED ")}{uiText(stats.totalCash.toFixed(2))}
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <p className="text-sm text-muted-foreground">
-                {((stats.totalCash / stats.totalRevenue) * 100 || 0).toFixed(1)}% of revenue
-              </p>
+                {uiText(((stats.totalCash / stats.totalRevenue) * 100 || 0).toFixed(1))}{uiText("% of revenue")}</p>
               <div className="h-2 w-24 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-accent rounded-full transition-all duration-500"
@@ -206,25 +198,19 @@ const AccountsDashboard = () => {
           <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-2xl rounded-full" />
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base text-muted-foreground font-medium">
-                Card Payments
-              </CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Digital payment transactions
-              </p>
+              <CardTitle className="text-base text-muted-foreground font-medium">{uiText("Card Payments")}</CardTitle>
+              <p className="text-xs text-muted-foreground mt-1">{uiText("Digital payment transactions")}</p>
             </div>
             <div className="p-3 rounded-full bg-primary/10">
               <CreditCard className="h-6 w-6 text-primary" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="stat-number text-4xl font-bold text-primary mb-2">
-              AED {stats.totalCard.toFixed(2)}
+            <div className="stat-number text-4xl font-bold text-primary mb-2">{uiText("AED ")}{uiText(stats.totalCard.toFixed(2))}
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-border/50">
               <p className="text-sm text-muted-foreground">
-                {((stats.totalCard / stats.totalRevenue) * 100 || 0).toFixed(1)}% of revenue
-              </p>
+                {uiText(((stats.totalCard / stats.totalRevenue) * 100 || 0).toFixed(1))}{uiText("% of revenue")}</p>
               <div className="h-2 w-24 bg-muted rounded-full overflow-hidden">
                 <div 
                   className="h-full bg-primary rounded-full transition-all duration-500"
@@ -238,12 +224,10 @@ const AccountsDashboard = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Financial Reports</CardTitle>
+          <CardTitle>{uiText("Financial Reports")}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Access detailed financial reports, expense tracking, and payment history through the Reports and Expenses sections in the sidebar.
-          </p>
+          <p className="text-sm text-muted-foreground">{uiText("Access detailed financial reports, expense tracking, and payment history through the Reports and Expenses sections in the sidebar.")}</p>
         </CardContent>
       </Card>
     </div>
